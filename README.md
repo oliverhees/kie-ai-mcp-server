@@ -9,7 +9,7 @@
 
 [🇬🇧 English](README.md) · [🇩🇪 Deutsch](README.de.md) · [🇪🇸 Español (upstream)](README.es.md)
 
-![Kie.ai MCP — 37 AI tools. One server. Yours.](docs/assets/kie-ai-mcp-release.en.png)
+![Kie.ai MCP — 52 AI tools. One server. Yours. New: Nano Banana 3, Seedream 5.5, Kling 4.0, GPT Image 2.6, LTX 2.5, Seed Audio 1.5](docs/assets/kie-ai-mcp-release.en.png)
 
 **One MCP server for state-of-the-art AI generation — video, images, music, audio — running on _your own_ server.**
 
