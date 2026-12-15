@@ -82,6 +82,11 @@ export class KieAiMcpServer {
       "gpt_image",
       "gpt_image_2", // fork alias of gpt_image
       "flux3_klein_image", // fork
+      "nano_banana_3_image", // fork
+      "seedream_5_5_image", // fork
+      "kling_image", // fork
+      "gpt_image_2_6", // fork
+      "minimax_h3_image", // fork
       "wan_image",
       "flux_kontext_image",
       "flux2_image",
@@ -111,6 +116,13 @@ export class KieAiMcpServer {
       "pixverse_video",
       "vidu_video",
       "topaz_upscale_video",
+      "ltx_video",
+      "longcat_avatar",
+      "omnihuman_2_video",
+      "happywan_video",
+      "grok_imagine_video",
+      "gemini_omni_flash_video",
+      "seedance_flash_video",
     ],
     audio: [
       "suno_generate_music",
@@ -118,6 +130,9 @@ export class KieAiMcpServer {
       "elevenlabs_ttsfx",
       "elevenlabs_dialogue", // fork
       "gemini_tts", // fork
+      "seed_audio", // fork
+      "elevenlabs_tts_v4", // fork
+      "nemotron_transcribe", // fork
     ],
     utility: KieAiMcpServer.UTILITY_TOOLS,
   };

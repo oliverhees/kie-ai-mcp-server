@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ForkMarketApiType } from "./fork-schemas.js";
 
 // Zod schemas for request validation
 // Nano Banana 2 - powered by Gemini 3.1 Flash Image
@@ -2421,6 +2422,7 @@ export interface TaskRecord {
     | "gemini-tts"
     | "elevenlabs-dialogue"
     | "flux3-image"
+    | ForkMarketApiType
     | "mcp-task";
   status: "pending" | "processing" | "completed" | "failed";
   created_at: string;
@@ -2846,6 +2848,12 @@ const KLING4_NAME = /^[一-龥A-Za-z0-9_]{1,20}$/;
 
 export const Kling4VideoSchema = z
   .object({
+    variant: z
+      .enum(["standard", "flash"])
+      .optional()
+      .describe(
+        "standard (default; 3-30s, 720p/1080p) or flash (Kling 4.0 Flash: faster, 3-20s, 720p only, no voices/keyframe_urls/last_frame_url)",
+      ),
     mode: z
       .enum(["reference-to-video", "keyframe-to-video"])
       .optional()
@@ -2873,10 +2881,10 @@ export const Kling4VideoSchema = z
       .optional()
       .describe("Output resolution (default 720p)"),
     aspect_ratio: z
-      .enum(["auto", "16:9", "9:16", "1:1", "21:9"])
+      .enum(["auto", "16:9", "9:16", "1:1", "21:9", "4:3", "3:4"])
       .optional()
       .describe(
-        "Aspect ratio. Default: auto with references/frames, else 16:9",
+        "Aspect ratio. Default: auto with references/frames, else 16:9. 4:3 and 3:4 need variant flash",
       ),
     image_urls: z
       .array(httpUrl)
@@ -2963,7 +2971,38 @@ export const Kling4VideoSchema = z
       message: "An element uses either image_urls or video_url, not both",
       path: ["elements"],
     },
-  );
+  )
+  .superRefine((d, ctx) => {
+    const fail = (message: string, path: string) =>
+      ctx.addIssue({ code: "custom", message, path: [path] });
+    if (d.variant !== "flash") {
+      if (d.aspect_ratio === "4:3" || d.aspect_ratio === "3:4")
+        fail("4:3 and 3:4 need variant flash", "aspect_ratio");
+      return;
+    }
+    if (d.duration !== undefined && d.duration > 20)
+      fail("Kling 4.0 Flash: duration 3-20", "duration");
+    if (d.resolution === "1080p")
+      fail("Kling 4.0 Flash supports 720p only", "resolution");
+    if (d.voices)
+      fail(
+        "Kling 4.0 Flash takes no voices (use elements[].voice_url)",
+        "voices",
+      );
+    if (d.keyframe_urls || d.last_frame_url)
+      fail(
+        "Kling 4.0 Flash keyframe mode takes only first_frame_url",
+        "keyframe_urls",
+      );
+    if (
+      resolveKling4Mode(d) === "keyframe-to-video" &&
+      d.aspect_ratio === "auto"
+    )
+      fail(
+        "Kling 4.0 Flash keyframe mode has no auto aspect_ratio",
+        "aspect_ratio",
+      );
+  });
 export type Kling4VideoRequest = z.infer<typeof Kling4VideoSchema>;
 
 export function resolveKling4Mode(
@@ -2978,39 +3017,125 @@ export function resolveKling4Mode(
     : "reference-to-video";
 }
 
-export const PixverseVideoSchema = z.object({
-  prompt: z.string().min(1).max(5000).describe("Video prompt (max 5000 chars)"),
-  image_url: httpUrl
-    .optional()
-    .describe(
-      "Optional start image -> image-to-video (JPG/PNG/WebP, max 20MB). Output follows the image's aspect ratio",
-    ),
-  aspect_ratio: z
-    .enum(["16:9", "4:3", "1:1", "3:4", "9:16", "2:3", "3:2", "21:9"])
-    .default("16:9")
-    .optional()
-    .describe("Text-to-video only (default 16:9); ignored with image_url"),
-  quality: z
-    .enum(["360p", "540p", "720p", "1080p"])
-    .default("720p")
-    .optional()
-    .describe("Output quality (default 720p)"),
-  duration: z
-    .number()
-    .int()
-    .min(1)
-    .max(15)
-    .default(5)
-    .optional()
-    .describe("Duration in seconds (1-15, default 5)"),
-  generate_audio: z
-    .boolean()
-    .default(false)
-    .optional()
-    .describe("Generate native synced audio (default false)"),
-  seed: z.number().int().min(0).max(2147483647).optional(),
-  callBackUrl: z.string().url().optional(),
-});
+const pixverseRef = (key: "image_url" | "video_url" | "audio_url") =>
+  z.object({ [key]: httpUrl, ref_name: z.string().min(1).optional() });
+
+export const PixverseVideoSchema = z
+  .object({
+    version: z
+      .enum(["v7", "v6-max"])
+      .default("v7")
+      .optional()
+      .describe(
+        "v7 (default; 3-60s, up to 2K, reference mode) or v6-max (1-15s, seed)",
+      ),
+    prompt: z
+      .string()
+      .min(1)
+      .max(20000)
+      .describe(
+        "Video prompt (v7 max 20000, v6-max max 5000 chars). Reference mode: call refs as @ref_name",
+      ),
+    image_url: httpUrl
+      .optional()
+      .describe(
+        "Optional start image -> image-to-video (JPG/PNG/WebP, max 20MB). Output follows the image's aspect ratio",
+      ),
+    image_references: z
+      .array(pixverseRef("image_url"))
+      .min(1)
+      .max(30)
+      .optional()
+      .describe(
+        "v7 reference-to-video (Fusion): up to 30 {image_url, ref_name}",
+      ),
+    video_references: z
+      .array(pixverseRef("video_url"))
+      .min(1)
+      .max(5)
+      .optional()
+      .describe(
+        "v7 reference-to-video: up to 5 {video_url, ref_name}, 3-30s, total <=30s",
+      ),
+    audio_references: z
+      .array(pixverseRef("audio_url"))
+      .min(1)
+      .max(5)
+      .optional()
+      .describe(
+        "v7 reference-to-video: up to 5 {audio_url, ref_name}; needs an image or video reference",
+      ),
+    aspect_ratio: z
+      .enum(["16:9", "4:3", "1:1", "3:4", "9:16", "2:3", "3:2", "21:9", "auto"])
+      .optional()
+      .describe(
+        "Text/reference-to-video (default 16:9; auto only in reference mode); ignored with image_url",
+      ),
+    quality: z
+      .enum(["360p", "480p", "540p", "720p", "1080p", "2k"])
+      .default("720p")
+      .optional()
+      .describe(
+        "Output quality (default 720p). v7: 480p/720p/1080p/2k; v6-max: 360p/540p/720p/1080p",
+      ),
+    duration: z
+      .number()
+      .int()
+      .min(1)
+      .max(60)
+      .default(5)
+      .optional()
+      .describe("Duration in seconds (v7 3-60, v6-max 1-15, default 5)"),
+    generate_audio: z
+      .boolean()
+      .default(false)
+      .optional()
+      .describe("Generate native synced audio (default false)"),
+    seed: z
+      .number()
+      .int()
+      .min(0)
+      .max(2147483647)
+      .optional()
+      .describe("v6-max only"),
+    callBackUrl: z.string().url().optional(),
+  })
+  .superRefine((d, ctx) => {
+    const fail = (message: string, path: string) =>
+      ctx.addIssue({ code: "custom", message, path: [path] });
+    const v7 = (d.version ?? "v7") === "v7";
+    const refs = !!(
+      d.image_references ||
+      d.video_references ||
+      d.audio_references
+    );
+    if (v7) {
+      if (d.quality === "360p" || d.quality === "540p")
+        fail("v7 quality is 480p, 720p, 1080p or 2k", "quality");
+      if (d.duration !== undefined && d.duration < 3)
+        fail("v7 duration is 3-60", "duration");
+      if (d.seed !== undefined) fail("seed needs version v6-max", "seed");
+      if (refs && d.image_url)
+        fail("Use image_url or references, not both", "image_url");
+      if (d.audio_references && !d.image_references && !d.video_references)
+        fail(
+          "audio_references need an image or video reference",
+          "audio_references",
+        );
+      if (d.aspect_ratio === "auto" && !refs)
+        fail("aspect_ratio auto is only for reference mode", "aspect_ratio");
+    } else {
+      if (refs) fail("References need version v7", "image_references");
+      if (d.quality === "480p" || d.quality === "2k")
+        fail("v6-max quality is 360p, 540p, 720p or 1080p", "quality");
+      if (d.duration !== undefined && d.duration > 15)
+        fail("v6-max duration is 1-15", "duration");
+      if (d.prompt.length > 5000)
+        fail("v6-max prompt is max 5000 chars", "prompt");
+      if (d.aspect_ratio === "auto")
+        fail("v6-max has no auto aspect_ratio", "aspect_ratio");
+    }
+  });
 export type PixverseVideoRequest = z.infer<typeof PixverseVideoSchema>;
 
 export const ViduVideoSchema = z

@@ -4,7 +4,7 @@ import { marketTool, pick } from "./market-tool.js";
 export const kling4VideoTool = marketTool({
   name: "kling_4_video",
   description:
-    "Generate videos with Kling 4.0: reference-to-video (up to 10 images, 5 videos, 7 subjects, 3 voices, or plain text) or keyframe-to-video (first, middle and last frames). 3-30s, 720p/1080p, native audio. Mode is auto-detected.",
+    "Generate videos with Kling 4.0 or Kling 4.0 Flash (variant: flash, faster, 720p, 3-20s): reference-to-video (up to 10 images, 5 videos, 7 subjects, 3 voices, or plain text) or keyframe-to-video (first, middle and last frames). 3-30s, 720p/1080p, native audio. Mode is auto-detected.",
   category: "video",
   schema: Kling4VideoSchema,
   apiType: "kling-4.0-video",
@@ -32,12 +32,14 @@ export const kling4VideoTool = marketTool({
             "elements",
             "voices",
           ]);
+    const flash = r.variant === "flash";
     return {
-      model: `kling-4.0/${mode}`,
+      model: `kling-4.0/${flash ? "flash-" : ""}${mode}`,
       input,
-      label: `Kling 4.0 ${mode}`,
+      label: `Kling 4.0${flash ? " Flash" : ""} ${mode}`,
       parameters: {
         mode,
+        variant: r.variant ?? "standard",
         duration: r.duration ?? 5,
         resolution: r.resolution ?? "720p",
       },

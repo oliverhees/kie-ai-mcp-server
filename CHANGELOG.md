@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Fork (oliverhees) - 2026-12-15
+
+New Kie.ai models from the December 2026 market (contracts from docs.kie.ai, read 2026-12-15). Upstream has no new release since 5.6.2.
+
+### Added
+- `nano_banana_3_image`: Nano Banana 3 generate/edit (up to 8K, 14 references, mask, transparent background, video context), upscale, segment and layer decomposition.
+- `seedream_5_5_image`: Seedream 5.5 text-to-image, image-to-image and layer decomposition.
+- `kling_image`: Kling Image 4.0 (images, series) and long images (ecommerce, webpage).
+- `gpt_image_2_6`: GPT Image 2.6 Flare, Sunburst and Economy, including gif and svg output.
+- `minimax_h3_image`: MiniMax H3 text-to-image and image editing.
+- `seedance_flash_video`: Seedance 2.5 Flash, and Seedance 2.5 draft finalize (1080p/4K).
+- `gemini_omni_flash_video`: Gemini Omni Flash 1.2 and its extend endpoint.
+- `grok_imagine_video`: Grok Imagine Video 1.5 Preview and Grok Imagine video extend.
+- `ltx_video`: LTX 2.5 Fast/Pro text-, image- and audio-to-video.
+- `happywan_video`: HappyWan video and video prime.
+- `omnihuman_2_video`: OmniHuman 2.0.
+- `longcat_avatar`: LongCat Avatar 1.6.
+- `seed_audio`: Seed Audio 1.5 text-to-audio, video-to-audio, video dubbing and audio separation.
+- `elevenlabs_tts_v4`: ElevenLabs Eleven v4 and v4 Turbo text-to-speech with audio effects.
+- `nemotron_transcribe`: NVIDIA Nemotron 3.5 speech-to-text and translation.
+- `kling_4_video`: `variant: "flash"` selects Kling 4.0 Flash (3-20s, 720p; 4:3 and 3:4 ratios).
+- `pixverse_video`: PixVerse V7 with reference-to-video (Fusion), 3-60s, up to 2K.
+
+### Changed
+- `pixverse_video` now defaults to PixVerse V7. Use `version: "v6-max"` for the old model (needed for `seed`, 360p and 540p).
+- MCP SDK `@modelcontextprotocol/server` and `client` 2.4.0 -> 2.5.0.
+
+### Not added
+- ElevenLabs audio isolation: Kie.ai lists it as discontinued.
+- Gemini Omni Flash 1.1: superseded by 1.2.
+
 ## Fork (oliverhees) - 2026-11-04
 
 Based on upstream MCP 5.6.2 / CLI 0.14.0 / OpenAI transport 0.11.0. Upgrades the fork from the 3.2.1 "Coolify edition".

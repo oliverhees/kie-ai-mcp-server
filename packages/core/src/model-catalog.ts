@@ -17,6 +17,160 @@ const marketDocs = "https://docs.kie.ai/market-api/quickstart";
 export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // fork models (oliverhees)
   {
+    toolName: "nano_banana_3_image",
+    model: "nano-banana-3",
+    capabilities: [
+      "image generation",
+      "image editing",
+      "image upscale",
+      "segmentation",
+      "layer decomposition",
+    ],
+    description:
+      "Nano Banana 3 generation/editing up to 8K, upscale, segment and layer decomposition.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/google/nano-banana-3",
+  },
+  {
+    toolName: "seedream_5_5_image",
+    model: "seedream/5-5-text-to-image",
+    capabilities: ["image generation", "image editing", "layer decomposition"],
+    description:
+      "Seedream 5.5 text-to-image, image-to-image and layer decomposition.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/seedream/5-5-text-to-image",
+  },
+  {
+    toolName: "kling_image",
+    model: "kling-4-0/image",
+    capabilities: ["image generation", "image editing", "long image"],
+    description:
+      "Kling Image 4.0 images, series and long images (ecommerce, webpage).",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/kling-4-0/image",
+  },
+  {
+    toolName: "gpt_image_2_6",
+    model: "gpt-image-2-6/flare-text-to-image",
+    capabilities: ["image generation", "image editing", "gif", "svg"],
+    description:
+      "GPT Image 2.6 Flare, Sunburst and Economy generation and editing.",
+    status: "active",
+    evidenceUrl:
+      "https://docs.kie.ai/market/gpt/gpt-image-2-6-flare-text-to-image",
+  },
+  {
+    toolName: "minimax_h3_image",
+    model: "minimax-h3/text-to-image",
+    capabilities: ["image generation", "image editing"],
+    description: "MiniMax H3 Image text-to-image and image editing.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/minimax-h3/text-to-image",
+  },
+  {
+    toolName: "ltx_video",
+    model: "ltx/2-5-fast-text-to-video",
+    capabilities: ["text to video", "image to video", "audio to video"],
+    description: "LTX 2.5 Fast and Pro video with sound.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/ltx/2-5-fast-text-to-video",
+  },
+  {
+    toolName: "longcat_avatar",
+    model: "longcat/avatar-1-6",
+    capabilities: ["talking avatar", "lip sync"],
+    description: "LongCat Avatar 1.6 talking-head video from image and audio.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/longcat/avatar-1-6",
+  },
+  {
+    toolName: "omnihuman_2_video",
+    model: "omnihuman-2-0",
+    capabilities: ["talking avatar", "lip sync"],
+    description: "OmniHuman 2.0 image + audio to talking video.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/omnihuman-2-0",
+  },
+  {
+    toolName: "happywan_video",
+    model: "happywan/video",
+    capabilities: [
+      "text to video",
+      "image to video",
+      "reference to video",
+      "video edit",
+      "video extend",
+    ],
+    description: "HappyWan video and video prime.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/happywan/video",
+  },
+  {
+    toolName: "grok_imagine_video",
+    model: "grok-imagine-video-1-5-preview",
+    capabilities: ["image to video", "keyframes", "video extend"],
+    description: "Grok Imagine Video 1.5 Preview and video extend.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/grok-imagine/1-5-preview",
+  },
+  {
+    toolName: "gemini_omni_flash_video",
+    model: "google/gemini-omni-flash-1-2",
+    capabilities: [
+      "text to video",
+      "reference to video",
+      "video edit",
+      "video extend",
+    ],
+    description: "Gemini Omni Flash 1.2 video and extend.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/google/gemini-omni-flash-1-2",
+  },
+  {
+    toolName: "seedance_flash_video",
+    model: "bytedance/seedance-2-5-flash",
+    capabilities: [
+      "text to video",
+      "image to video",
+      "reference to video",
+      "draft finalize",
+    ],
+    description: "Seedance 2.5 Flash video and 2.5 draft finalize.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/bytedance/seedance-2-5-flash",
+  },
+  {
+    toolName: "seed_audio",
+    model: "bytedance/seed-audio-1-5-text-to-audio",
+    capabilities: [
+      "text to audio",
+      "video to audio",
+      "video dubbing",
+      "audio separation",
+    ],
+    description:
+      "Seed Audio 1.5 speech, soundtracks, dubbing and stem separation.",
+    status: "active",
+    evidenceUrl:
+      "https://docs.kie.ai/market/bytedance/seed-audio-1-5-text-to-audio",
+  },
+  {
+    toolName: "elevenlabs_tts_v4",
+    model: "elevenlabs/text-to-speech-v4",
+    capabilities: ["text to speech", "dialogue"],
+    description: "ElevenLabs Eleven v4 and v4 Turbo text-to-speech.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/elevenlabs/text-to-speech-v4",
+  },
+  {
+    toolName: "nemotron_transcribe",
+    model: "nvidia/nemotron-3-5-transcribe",
+    capabilities: ["speech to text", "translation"],
+    description: "NVIDIA Nemotron 3.5 transcription and translation.",
+    status: "active",
+    evidenceUrl: "https://docs.kie.ai/market/nvidia/nemotron-3-5-transcribe",
+  },
+  {
     toolName: "kling_omni_video",
     model: "kling-3.0-omni/text-to-video",
     capabilities: [
@@ -34,17 +188,18 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     toolName: "kling_4_video",
     model: "kling-4.0/reference-to-video",
     capabilities: ["text to video", "reference to video", "keyframe to video"],
-    description: "Kling 4.0 reference-to-video and keyframe-to-video.",
+    description:
+      "Kling 4.0 and 4.0 Flash reference-to-video and keyframe-to-video.",
     status: "active",
     evidenceUrl: "https://docs.kie.ai/market/kling/v4-reference-to-video",
   },
   {
     toolName: "pixverse_video",
-    model: "pixverse-v6-max/text-to-video",
+    model: "pixverse-v7/text-to-video",
     capabilities: ["text to video", "image to video"],
-    description: "PixVerse V6 Max text-to-video and image-to-video.",
+    description: "PixVerse V7 and V6 Max text, image and reference-to-video.",
     status: "active",
-    evidenceUrl: "https://docs.kie.ai/market/pixverse/v6-max-text-to-video",
+    evidenceUrl: "https://docs.kie.ai/market/pixverse/v7-text-to-video",
   },
   {
     toolName: "vidu_video",

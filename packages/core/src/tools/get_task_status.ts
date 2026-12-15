@@ -1,3 +1,4 @@
+import { FORK_MARKET_API_TYPES } from "../fork-schemas.js";
 import { GetTaskStatusSchema } from "../types.js";
 import type { ToolContext, ToolDef, ToolResult } from "./types.js";
 
@@ -249,6 +250,7 @@ export const getTaskStatusTool: ToolDef<typeof GetTaskStatusSchema> = {
           "ideogram-reframe",
           "midjourney",
           "flux3-image",
+          ...FORK_MARKET_API_TYPES.image,
         ];
 
         // Video generation models
@@ -267,6 +269,7 @@ export const getTaskStatusTool: ToolDef<typeof GetTaskStatusSchema> = {
           "pixverse-video",
           "vidu-video",
           "topaz-video-upscale",
+          ...FORK_MARKET_API_TYPES.video,
         ];
 
         // Audio generation models
@@ -276,6 +279,7 @@ export const getTaskStatusTool: ToolDef<typeof GetTaskStatusSchema> = {
           "elevenlabs-sound-effects",
           "elevenlabs-dialogue",
           "gemini-tts",
+          ...FORK_MARKET_API_TYPES.audio,
         ];
 
         let taskType: "image" | "video" | "audio" = "image";

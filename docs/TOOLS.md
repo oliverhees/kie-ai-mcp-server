@@ -6,9 +6,9 @@ Every tool below is available in both the MCP server and the `kie-cli` CLI. Para
 
 ## Contents
 
-- **Image:** [bytedance_seedream_image](#bytedance_seedream_image), [flux_kontext_image](#flux_kontext_image), [flux2_image](#flux2_image), [flux3_klein_image](#flux3_klein_image), [gpt_image](#gpt_image), [gpt_image_2](#gpt_image_2), [ideogram_reframe](#ideogram_reframe), [midjourney_generate](#midjourney_generate), [nano_banana_image](#nano_banana_image), [qwen_image](#qwen_image), [recraft_remove_background](#recraft_remove_background), [topaz_upscale_image](#topaz_upscale_image), [wan_image](#wan_image), [z_image](#z_image)
-- **Video:** [bytedance_seedance_video](#bytedance_seedance_video), [gemini_omni](#gemini_omni), [grok_imagine](#grok_imagine), [hailuo_video](#hailuo_video), [happyhorse_video](#happyhorse_video), [infinitalk_lip_sync](#infinitalk_lip_sync), [kling_4_video](#kling_4_video), [kling_avatar](#kling_avatar), [kling_omni_video](#kling_omni_video), [kling_video](#kling_video), [omnihuman_video](#omnihuman_video), [pixverse_video](#pixverse_video), [runway_aleph_video](#runway_aleph_video), [topaz_upscale_video](#topaz_upscale_video), [veo3_generate_video](#veo3_generate_video), [veo3_get_1080p_video](#veo3_get_1080p_video), [vidu_video](#vidu_video), [wan_animate](#wan_animate), [wan_video](#wan_video)
-- **Audio:** [elevenlabs_dialogue](#elevenlabs_dialogue), [elevenlabs_tts](#elevenlabs_tts), [elevenlabs_ttsfx](#elevenlabs_ttsfx), [gemini_tts](#gemini_tts), [suno_generate_music](#suno_generate_music)
+- **Image:** [bytedance_seedream_image](#bytedance_seedream_image), [flux_kontext_image](#flux_kontext_image), [flux2_image](#flux2_image), [flux3_klein_image](#flux3_klein_image), [gpt_image](#gpt_image), [gpt_image_2](#gpt_image_2), [gpt_image_2_6](#gpt_image_2_6), [ideogram_reframe](#ideogram_reframe), [kling_image](#kling_image), [midjourney_generate](#midjourney_generate), [minimax_h3_image](#minimax_h3_image), [nano_banana_3_image](#nano_banana_3_image), [nano_banana_image](#nano_banana_image), [qwen_image](#qwen_image), [recraft_remove_background](#recraft_remove_background), [seedream_5_5_image](#seedream_5_5_image), [topaz_upscale_image](#topaz_upscale_image), [wan_image](#wan_image), [z_image](#z_image)
+- **Video:** [bytedance_seedance_video](#bytedance_seedance_video), [gemini_omni](#gemini_omni), [gemini_omni_flash_video](#gemini_omni_flash_video), [grok_imagine](#grok_imagine), [grok_imagine_video](#grok_imagine_video), [hailuo_video](#hailuo_video), [happyhorse_video](#happyhorse_video), [happywan_video](#happywan_video), [infinitalk_lip_sync](#infinitalk_lip_sync), [kling_4_video](#kling_4_video), [kling_avatar](#kling_avatar), [kling_omni_video](#kling_omni_video), [kling_video](#kling_video), [longcat_avatar](#longcat_avatar), [ltx_video](#ltx_video), [omnihuman_2_video](#omnihuman_2_video), [omnihuman_video](#omnihuman_video), [pixverse_video](#pixverse_video), [runway_aleph_video](#runway_aleph_video), [seedance_flash_video](#seedance_flash_video), [topaz_upscale_video](#topaz_upscale_video), [veo3_generate_video](#veo3_generate_video), [veo3_get_1080p_video](#veo3_get_1080p_video), [vidu_video](#vidu_video), [wan_animate](#wan_animate), [wan_video](#wan_video)
+- **Audio:** [elevenlabs_dialogue](#elevenlabs_dialogue), [elevenlabs_tts](#elevenlabs_tts), [elevenlabs_tts_v4](#elevenlabs_tts_v4), [elevenlabs_ttsfx](#elevenlabs_ttsfx), [gemini_tts](#gemini_tts), [nemotron_transcribe](#nemotron_transcribe), [seed_audio](#seed_audio), [suno_generate_music](#suno_generate_music)
 - **Utility:** [finalize_upload](#finalize_upload), [get_task_status](#get_task_status), [get_upload_url](#get_upload_url), [list_models](#list_models), [list_tasks](#list_tasks), [prepare_media_generation](#prepare_media_generation), [submit_media_generation](#submit_media_generation), [upload_file](#upload_file), [upload_widget](#upload_widget), [wait_for_task](#wait_for_task)
 
 ---
@@ -123,6 +123,33 @@ Alias of `gpt_image` (old name, kept for existing workflows). Generate and edit 
 | `background` | `transparent` / `opaque` / `auto` | no | Image background |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications (uses KIE_AI_CALLBACK_URL env var if not provided) |
 
+### gpt_image_2_6
+
+GPT Image 2.6 Flare (default), Sunburst or Economy: text-to-image or editing with up to 16 images (input_urls), masks and markup, 1K/2K/4K, transparent background, and output as png, jpeg, webp, animated gif or svg.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `variant` | `flare` / `sunburst` / `economy` | no | flare (default), sunburst, or economy (cheap, 1K only, png/gif) (default: `"flare"`) |
+| `prompt` | string | yes | Prompt (max 32000; economy 20000). Put text to render in quotes |
+| `input_urls` | array | no | 1-16 reference images -> image-to-image (JPEG/PNG/WebP) |
+| `mask_url` | string | no | Flare/Sunburst edit: inpaint mask (not with markup, gif or svg) |
+| `markup` | string | no | Flare/Sunburst edit: transparent PNG drawn over the first image |
+| `aspect_ratio` | `auto` / `1:1` / `3:2` / `2:3` / `4:3` / `3:4` / `5:4` / `4:5` / `16:9` / `9:16` / `2:1` / `1:2` / `21:9` / `9:21` / `3:1` / `1:3` | no | Default auto |
+| `resolution` | `1K` / `2K` / `4K` | no | Flare/Sunburst: 1K (default), 2K, 4K |
+| `quality` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | no | Flare/Sunburst: default medium |
+| `background` | `transparent` / `opaque` / `auto` | no | transparent needs png, webp or gif |
+| `output_format` | `png` / `jpeg` / `webp` / `gif` / `svg` | no | png (default), jpeg, webp, gif (animated sprite), svg. Economy: png or gif (text-to-image) |
+| `complexity` | `low` / `medium` / `high` | no |  |
+| `moderation` | `auto` / `low` | no |  |
+| `output_compression` | integer | no | jpeg/webp only |
+| `size` | string | no | GIF text-to-image only: per-frame WxH (multiples of 16) or auto (512x512) |
+| `frame_count` | integer | no | GIF only: Flare/Sunburst 2-16 (default 9); economy 4, 9, 16, 25, 36 or 64 |
+| `frame_duration_ms` | integer | no | GIF only: 20-2000 ms per frame (default 200) |
+| `svg_model` | `gpt-6-sol` / `gpt-5.6-luna` / `gpt-5.6-terra` | no | SVG only: text model that writes the SVG (default gpt-5.6-luna) |
+| `callBackUrl` | string | no |  |
+
 ### ideogram_reframe
 
 Reframe images to different aspect ratios and sizes using Ideogram V3 Reframe model
@@ -138,6 +165,27 @@ Reframe images to different aspect ratios and sizes using Ideogram V3 Reframe mo
 | `num_images` | `1` / `2` / `3` / `4` | no | Number of images to generate (default: `"1"`) |
 | `seed` | integer | no | Seed for reproducible results (default: `0`) |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications (uses KIE_AI_CALLBACK_URL env var if not provided) |
+
+### kling_image
+
+Kling Image 4.0 (Nov 2026): text-to-image or reference images (@image_1) and subjects (@name), 2k/4k/8k, series of up to 10 coherent images. Set skill to make ONE long image instead: ecommerce product detail page (1-3 product images) or webpage design.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | yes | Prompt. Refer to images as @image_1, @image_2 and elements as @name; put rendered text in quotes. Long image webpage: @style / @subject |
+| `image_urls` | array | no | Reference images (jpg/png, max 20MB). Long image ecommerce: 1-3 product images |
+| `elements` | array | no | Subjects (2-4 views each) referenced as @name; images + elements <= 10 |
+| `mode` | `default` / `series` | no | default (1-9 images) or series (coherent set of 2-10 images) |
+| `count` | integer | no | Number of images (default 1; series 2-10) |
+| `aspect_ratio` | `auto` / `9:16` / `2:3` / `3:4` / `1:1` / `4:3` / `3:2` / `16:9` / `21:9` | no | Aspect ratio (default auto) |
+| `resolution` | `1k` / `2k` / `4k` / `8k` | no | Image: 2k (default), 4k, 8k. Long image: 1k or 2k (default) |
+| `skill` | `ecommerce` / `webpage` | no | Set to make ONE long image: ecommerce = product detail page (needs image_urls), webpage = web page design |
+| `length` | `short` / `medium` / `long` | no | Long image ecommerce: number of sections (default medium) |
+| `style_image` | string | no | Long image webpage: style reference (@style) |
+| `subject_image` | string | no | Long image webpage: subject reference (@subject) |
+| `callBackUrl` | string | no |  |
 
 ### midjourney_generate
 
@@ -174,6 +222,50 @@ Generate images and videos using Midjourney AI models (unified tool for text-to-
 | `enableTranslation` | boolean | no | Auto-translate non-English prompts to English |
 | `waterMark` | string | no | Watermark identifier |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications (uses KIE_AI_CALLBACK_URL env var if not provided) |
+
+### minimax_h3_image
+
+MiniMax H3 Image: text-to-image or editing with up to 16 images (image_urls, refer to them as <Picture 1>), 1K/2K/4K presets or exact width/height, optional prompt expansion.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | yes | Prompt (zh/en). Editing: refer to images as <Picture 1>, <Picture 2> |
+| `image_urls` | array | no | 1-16 images -> image editing (JPG/PNG/WEBP/HEIC/BMP, <=20MB) |
+| `aspect_ratio` | `auto` / `1:1` / `5:4` / `4:3` / `3:2` / `16:9` / `21:9` / `4:5` / `3:4` / `2:3` / `9:16` | no | Default auto (not with width/height) |
+| `resolution` | `1K` / `2K` / `4K` | no | 1K, 2K (default), 4K (not with width/height) |
+| `width` | integer | no | Custom size; set with height |
+| `height` | integer | no | Custom size; set with width |
+| `seed` | integer | no |  |
+| `expand_prompt` | boolean | no | Rewrite the prompt into detailed English (default true) |
+| `output_format` | `png` / `jpeg` | no |  |
+| `callBackUrl` | string | no |  |
+
+### nano_banana_3_image
+
+Google Nano Banana 3 (Dec 2026): generate or edit images up to 8K (up to 14 references, masks, transparent background, video as context), plus upscale (2K-8K), segment (cut out objects as transparent PNGs) and layers (split an image into transparent layers). Mode is auto-detected or set with mode.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `mode` | `generate` / `upscale` / `segment` / `layers` | no | generate (default; text-to-image or edit with image_input), upscale, segment (cut out objects) or layers (split into transparent layers). Auto: objects/marked_image_url -> segment, num_layers/layer_prompts -> layers |
+| `prompt` | string | no | generate: required. layers: optional (max 2000) which elements to separate. segment: optional extra cutout instructions (max 500) |
+| `image_input` | array | no | generate: up to 14 reference/edit images (10 objects + 4 characters). Refer to them as 'Image 2' etc. |
+| `image_url` | string | no | upscale/segment/layers: the single source image (PNG/JPEG) |
+| `aspect_ratio` | `auto` / `1:1` / `2:3` / `3:2` / `1:4` / `4:1` / `3:4` / `4:3` / `4:5` / `5:4` / `1:8` / `8:1` / `9:16` / `16:9` / `21:9` | no | generate/layers: aspect ratio (default auto) |
+| `resolution` | `1K` / `2K` / `4K` / `8K` | no | Output tier: 1K (default), 2K, 4K, 8K. Upscale: 2K (default), 4K, 8K |
+| `background` | `auto` / `transparent` / `opaque` | no | generate: transparent = subject on alpha background (PNG/WebP) |
+| `video_url` | string | no | generate: YouTube or MP4/MOV/WebM video as extra context (max 10 min) |
+| `mask_url` | string | no | generate: PNG mask for the first image_input (white = edit, black = keep) |
+| `output_format` | `auto` / `png` / `jpeg` / `jpg` / `webp` | no | generate/upscale: output format (default auto) |
+| `num_layers` | any | no | layers: 3-6 layers incl. background, or auto (default) |
+| `layer_prompts` | array | no | layers: 3-6 descriptions, first = background |
+| `objects` | array | no | segment: 1-6 objects to cut out, one transparent PNG each |
+| `marked_image_url` | string | no | segment: copy of image_url with the target marked by a red box/circle |
+| `placement` | `original` / `centered` | no | segment: original position (default) or centered tight crop |
+| `callBackUrl` | string | no |  |
 
 ### nano_banana_image
 
@@ -222,6 +314,26 @@ Remove backgrounds from images using Recraft AI background removal model
 | --- | --- | --- | --- |
 | `image` | string | yes | URL of image to remove background from (PNG, JPG, WEBP, max 5MB, 16MP, 4096px max, 256px min) |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications (uses KIE_AI_CALLBACK_URL env var if not provided) |
+
+### seedream_5_5_image
+
+ByteDance Seedream 5.5 (Nov 2026): text-to-image up to 3K with transparent background, image-to-image editing with up to 10 images (image_urls), or layer decomposition of one image into transparent PNG layers (image_url).
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | no | Prompt (5-5000 chars). Required for text-to-image and editing; optional for layers (max 2000, may use <bbox>x1 y1 x2 y2</bbox>) |
+| `image_urls` | array | no | 1-10 images -> image-to-image editing (JPEG/PNG/WEBP, max 10MB) |
+| `image_url` | string | no | One image -> layer decomposition into transparent PNG layers |
+| `aspect_ratio` | `1:1` / `4:3` / `3:4` / `16:9` / `9:16` / `2:3` / `3:2` / `21:9` / `auto` | no | Aspect ratio. Text-to-image default 1:1; editing default auto |
+| `size` | `1K` / `1.5K` / `2K` / `3K` / `auto` | no | 1K, 1.5K, 2K (default), 3K (not for layers); auto only for layers |
+| `output_format` | `png` / `jpeg` | no | png (default) or jpeg; layers: format of the base image only |
+| `background` | `auto` / `transparent` / `opaque` | no | Generation/editing: transparent needs png |
+| `max_images` | integer | no | Layers: max outputs incl. base image (default 30) |
+| `text_recognition` | boolean | no | Layers: recognize text in layers (default false) |
+| `nsfw_checker` | boolean | no |  |
+| `callBackUrl` | string | no |  |
 
 ### topaz_upscale_image
 
@@ -320,6 +432,27 @@ Create Gemini Omni videos or reusable Omni characters and voices from multimodal
 | `example_dialogue` | string | no |  |
 | `callBackUrl` | string | no |  |
 
+### gemini_omni_flash_video
+
+Google Gemini Omni Flash 1.2 video: text or reference images/characters (3-15s), first/last frame, or edit a video (video_url), 360p-4k. With task_id it extends a finished Gemini Omni Flash 1.2 video by 3-10s.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | yes | What happens (extend: what happens next) |
+| `duration` | integer | no | Seconds: 3-15 (first+last frame 3-10, extend 3-10). Default 8; not with video_url |
+| `aspect_ratio` | `16:9` / `9:16` / `auto` | no | Default 16:9 |
+| `resolution` | `360p` / `720p` / `1080p` / `4k` | no | Default 720p |
+| `seeds` | integer | no |  |
+| `image_urls` | array | no | Up to 6 reference images (extend: up to 3) |
+| `character_ids` | array | no | Up to 2 Gemini Omni character IDs |
+| `first_frame_url` | string | no |  |
+| `last_frame_url` | string | no | Needs first_frame_url |
+| `video_url` | string | no | Video to edit (MP4, <=15s); output follows its length |
+| `task_id` | string | no | Extend mode: a finished gemini_omni_flash_video task (360p/720p, <=15s) to continue |
+| `callBackUrl` | string | no |  |
+
 ### grok_imagine
 
 Generate images and videos using xAI's Grok Imagine (5 modes: Image 2.0 text-to-image, Image 2.0 image-to-image, text-to-video, image-to-video, upscale). Supports synchronized audio with video.
@@ -336,6 +469,30 @@ Generate images and videos using xAI's Grok Imagine (5 modes: Image 2.0 text-to-
 | `mode` | `fun` / `normal` / `spicy` | no | Video generation style: fun, normal, or spicy (spicy is not available with external images) |
 | `generation_mode` | `text-to-image` / `image-to-image` / `text-to-video` / `image-to-video` / `upscale` | no | Explicit mode selection. image-to-image must be explicit; otherwise image_urls auto-detects image-to-video. |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications |
+
+### grok_imagine_video
+
+Grok Imagine Video 1.5 Preview: animate an image (image_url, @image1) with first/last frame, seamless loop or up to 4 keyframes, 1-15s, up to 1080p, with audio. With task_id it extends a finished grok_imagine video by 6 or 10 seconds instead.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | no | 1.5 Preview: optional, refer to the image as @image1. Extend: required continuation instructions |
+| `image_url` | string | no | 1.5 Preview: required source image (jpeg/png/webp, max 20MB) |
+| `aspect_ratio` | `auto` / `1:1` / `16:9` / `9:16` / `4:3` / `3:4` / `3:2` / `2:3` | no | 1.5 Preview: default auto |
+| `resolution` | `480p` / `720p` / `1080p` | no | 1.5 Preview: 480p (default), 720p, 1080p |
+| `duration` | integer | no | 1.5 Preview: 1-15 seconds (default 8) |
+| `first_frame_url` | string | no |  |
+| `last_frame_url` | string | no |  |
+| `loop_url` | string | no | Seamless loop image used as start and end frame |
+| `keyframes` | array | no | Up to 4 keyframes inside the clip (timestamp_s < duration) |
+| `enable_audio` | boolean | no |  |
+| `nsfw_checker` | boolean | no |  |
+| `task_id` | string | no | Extend mode: a successful grok_imagine text/image-to-video task_id (Kie.ai videos only) |
+| `extend_at` | number | no | Extend: second in the source video where the extension starts (default 2) |
+| `extend_times` | any | no | Extend: seconds to add, 6 (default) or 10 |
+| `callBackUrl` | string | no |  |
 
 ### hailuo_video
 
@@ -372,6 +529,31 @@ Generate HappyHorse 1.1 videos from text, one first-frame image, or up to 9 refe
 | `aspect_ratio` | `16:9` / `9:16` / `1:1` / `4:3` / `3:4` / `4:5` / `5:4` / `9:21` / `21:9` | no | Text/reference mode aspect ratio, default 16:9; not available in image-to-video |
 | `duration` | integer | no | Duration in seconds (3-15) (default: `5`) |
 
+### happywan_video
+
+HappyWan video (standard or prime tier): text-to-video, first/last frame, or multimodal references (up to 50 images, 10 videos, 10 audios) with edit and extend of reference videos. 2-45s, up to 1080P, audio on by default.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | no | Prompt; refer to media as Image1, Video1, Audio1 in array order. Required unless media is given |
+| `tier` | `standard` / `prime` | no | standard (happywan/video, default) or prime (happywan/video-prime) (default: `"standard"`) |
+| `first_frame_url` | string | no | Start frame (not with reference_*) |
+| `last_frame_url` | string | no | End frame (not with reference_*) |
+| `reference_image_urls` | array | no |  |
+| `reference_video_urls` | array | no | MP4/MOV, 2-45s each, total <=45s; needed for edit/extend |
+| `reference_audio_urls` | array | no | MP3/WAV, 2-45s each, total <=45s |
+| `reference_task_type` | `auto` / `reference` / `edit` / `extend` | no | auto (default), reference, edit (duration -1), extend |
+| `resolution` | `480P` / `720P` / `1080P` | no | Default 1080P |
+| `aspect_ratio` | `adaptive` / `21:9` / `16:9` / `4:3` / `1:1` / `3:4` / `9:16` | no | Default adaptive |
+| `duration` | integer | no | -1 = model picks (default), or 2-45 seconds |
+| `audio` | boolean | no | Generate audio (default true) |
+| `output_format` | `mp4` / `mov` | no |  |
+| `return_last_frame` | boolean | no |  |
+| `nsfw_checker` | boolean | no |  |
+| `callBackUrl` | string | no |  |
+
 ### infinitalk_lip_sync
 
 Generate AI lip-sync talking videos using MeiGen-AI InfiniTalk. Transforms portrait image and audio into a natural talking avatar with synchronized lips, facial expressions, and head movements.
@@ -389,17 +571,18 @@ Generate AI lip-sync talking videos using MeiGen-AI InfiniTalk. Transforms portr
 
 ### kling_4_video
 
-Generate videos with Kling 4.0: reference-to-video (up to 10 images, 5 videos, 7 subjects, 3 voices, or plain text) or keyframe-to-video (first, middle and last frames). 3-30s, 720p/1080p, native audio. Mode is auto-detected.
+Generate videos with Kling 4.0 or Kling 4.0 Flash (variant: flash, faster, 720p, 3-20s): reference-to-video (up to 10 images, 5 videos, 7 subjects, 3 voices, or plain text) or keyframe-to-video (first, middle and last frames). 3-30s, 720p/1080p, native audio. Mode is auto-detected.
 
 #### Parameters
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
+| `variant` | `standard` / `flash` | no | standard (default; 3-30s, 720p/1080p) or flash (Kling 4.0 Flash: faster, 3-20s, 720p only, no voices/keyframe_urls/last_frame_url) |
 | `mode` | `reference-to-video` / `keyframe-to-video` | no | Optional. Auto: first_frame_url / keyframe_urls / last_frame_url -> keyframe-to-video, else reference-to-video (also plain text-to-video) |
 | `prompt` | string | yes | Prompt (max 8000 chars). Mentions: @image_1, @video_1, @<element/voice name>; keyframe mode: @first_frame, @keyframe_1, @last_frame |
 | `duration` | integer | no | Duration in seconds (3-30, default 5) (default: `5`) |
 | `resolution` | `720p` / `1080p` | no | Output resolution (default 720p) (default: `"720p"`) |
-| `aspect_ratio` | `auto` / `16:9` / `9:16` / `1:1` / `21:9` | no | Aspect ratio. Default: auto with references/frames, else 16:9 |
+| `aspect_ratio` | `auto` / `16:9` / `9:16` / `1:1` / `21:9` / `4:3` / `3:4` | no | Aspect ratio. Default: auto with references/frames, else 16:9. 4:3 and 3:4 need variant flash |
 | `image_urls` | array | no | reference-to-video: up to 10 reference images (@image_N) |
 | `video_urls` | array | no | reference-to-video: up to 5 reference videos, 2-30s each (@video_N) |
 | `keep_original_sound` | boolean | no | Keep the reference video's sound (only with video_urls) |
@@ -465,6 +648,55 @@ Generate videos using Kling 3.0 AI - supports 3-15s flexible duration, native mu
 | `kling_elements` | array | no | Character/object elements for consistent identity across shots. Provide name, description, and reference images/videos |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications (uses KIE_AI_CALLBACK_URL env var if not provided) |
 
+### longcat_avatar
+
+LongCat Avatar 1.6: a talking-head video from one image and a speech audio (1-180s, lip sync), 480p or 720p.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `image_url` | string | yes | One speaking subject (person, cartoon or 3D); JPG/PNG/WEBP, min 256px |
+| `audio_url` | string | yes | Speech audio, 1-180s; the video is as long as the audio |
+| `prompt` | string | no | Optional expression/motion direction (English recommended) |
+| `resolution` | `480p` / `720p` | no | 480p or 720p (default) |
+| `seed` | integer | no |  |
+| `nsfw_checker` | boolean | no |  |
+| `callBackUrl` | string | no |  |
+
+### ltx_video
+
+LTX 2.5 video with sound: text-to-video, image-to-video (image_url) or, with the fast tier, audio-to-video (audio_url drives the video, e.g. a talking portrait). Fast: 6-20s, up to 1440p. Pro: 6-10s, 720p/1080p.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | yes | Scene, action, camera and sound. Text in quotes is spoken. Use "Shot 1: ... Shot 2: ..." for multi-shot |
+| `tier` | `fast` / `pro` | no | fast (default; up to 20s, 1440p, audio-to-video) or pro (6-10s, 720p/1080p) (default: `"fast"`) |
+| `image_url` | string | no | First frame -> image-to-video (sets the aspect ratio) |
+| `audio_url` | string | no | Fast only: soundtrack -> audio-to-video (e.g. talking portrait with image_url). Video length follows the audio |
+| `resolution` | `720p` / `1080p` / `1440p` | no | 720p, 1080p (default), 1440p (fast only) |
+| `fps` | any | no | 24 (default), 25, 48, 50. 48/50 fps limit duration to 10s |
+| `duration` | number | no | Seconds: 6-20 in steps of 2 (default 10; pro 6/8/10). Audio-to-video: 2-20, default = audio length |
+| `aspect_ratio` | `16:9` / `9:16` / `1:1` / `3:2` / `2:3` | no | Text-to-video only (default 16:9) |
+| `seed` | integer | no |  |
+| `callBackUrl` | string | no |  |
+
+### omnihuman_2_video
+
+OmniHuman 2.0 (ByteDance): animate one portrait or character image with a driving audio (4-300s) into a talking, moving video with lip sync.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `image_url` | string | yes | One portrait/character image (jpeg/png/webp..., <30MB, ratio 0.4-2.5, 300-6000px) |
+| `audio_url` | string | yes | Driving audio, 4-300s, wav or mp3, <15MB |
+| `prompt` | string | no | Optional direction (zh, en, ja, ko, es-MX, id) |
+| `enable_watermark` | boolean | no | Kie.ai default is true (adds a watermark); set false to remove it |
+| `callBackUrl` | string | no |  |
+
 ### omnihuman_video
 
 Animate a portrait, pet, or character from an image and audio using ByteDance OmniHuman 1.5.
@@ -484,19 +716,23 @@ Animate a portrait, pet, or character from an image and audio using ByteDance Om
 
 ### pixverse_video
 
-Generate videos with PixVerse V6 Max: text-to-video or image-to-video (one start image), 1-15s, 360p-1080p, optional native audio.
+Generate videos with PixVerse V7 (default; 3-60s, up to 2K) or V6 Max (version: v6-max): text-to-video, image-to-video (one start image) or, with V7, reference-to-video (Fusion: up to 30 images, 5 videos, 5 audios called @ref_name). Optional native audio.
 
 #### Parameters
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `prompt` | string | yes | Video prompt (max 5000 chars) |
+| `version` | `v7` / `v6-max` | no | v7 (default; 3-60s, up to 2K, reference mode) or v6-max (1-15s, seed) (default: `"v7"`) |
+| `prompt` | string | yes | Video prompt (v7 max 20000, v6-max max 5000 chars). Reference mode: call refs as @ref_name |
 | `image_url` | string | no | Optional start image -> image-to-video (JPG/PNG/WebP, max 20MB). Output follows the image's aspect ratio |
-| `aspect_ratio` | `16:9` / `4:3` / `1:1` / `3:4` / `9:16` / `2:3` / `3:2` / `21:9` | no | Text-to-video only (default 16:9); ignored with image_url (default: `"16:9"`) |
-| `quality` | `360p` / `540p` / `720p` / `1080p` | no | Output quality (default 720p) (default: `"720p"`) |
-| `duration` | integer | no | Duration in seconds (1-15, default 5) (default: `5`) |
+| `image_references` | array | no | v7 reference-to-video (Fusion): up to 30 {image_url, ref_name} |
+| `video_references` | array | no | v7 reference-to-video: up to 5 {video_url, ref_name}, 3-30s, total <=30s |
+| `audio_references` | array | no | v7 reference-to-video: up to 5 {audio_url, ref_name}; needs an image or video reference |
+| `aspect_ratio` | `16:9` / `4:3` / `1:1` / `3:4` / `9:16` / `2:3` / `3:2` / `21:9` / `auto` | no | Text/reference-to-video (default 16:9; auto only in reference mode); ignored with image_url |
+| `quality` | `360p` / `480p` / `540p` / `720p` / `1080p` / `2k` | no | Output quality (default 720p). v7: 480p/720p/1080p/2k; v6-max: 360p/540p/720p/1080p (default: `"720p"`) |
+| `duration` | integer | no | Duration in seconds (v7 3-60, v6-max 1-15, default 5) (default: `5`) |
 | `generate_audio` | boolean | no | Generate native synced audio (default false) (default: `false`) |
-| `seed` | integer | no |  |
+| `seed` | integer | no | v6-max only |
 | `callBackUrl` | string | no |  |
 
 ### runway_aleph_video
@@ -515,6 +751,32 @@ Transform videos using Runway Aleph video-to-video generation with AI-powered ed
 | `seed` | integer | no | Random seed for reproducible results (1-999999) |
 | `referenceImage` | string | no | URL of reference image for style guidance |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications (uses KIE_AI_CALLBACK_URL env var if not provided) |
+
+### seedance_flash_video
+
+ByteDance Seedance 2.5 Flash: fast, cheaper video (480p/720p, 4-30s, audio) from text, first/last frame or references (images, videos, audio; edit/extend). With draft_task_id it instead renders a Seedance 2.5 draft (from bytedance_seedance_video) in final 1080p or 4k.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | no | Prompt (required for text-to-video) |
+| `first_frame_url` | string | no | Image URL or asset://id (not with references) |
+| `last_frame_url` | string | no | Needs first_frame_url |
+| `reference_image_urls` | array | no |  |
+| `reference_video_urls` | array | no | 480p/720p, 2-30s each, total <=30s |
+| `reference_audio_urls` | array | no |  |
+| `omni_reference_task_type` | `auto` / `reference` / `edit` / `extend` | no | References only; edit/extend need aspect_ratio adaptive, edit needs duration -1 |
+| `generate_audio` | boolean | no | Default true |
+| `resolution` | `480p` / `720p` / `1080p` / `4k` | no | Flash: 480p or 720p (default). Draft finalize: 1080p (default) or 4k |
+| `aspect_ratio` | `1:1` / `4:3` / `3:4` / `16:9` / `9:16` / `21:9` / `adaptive` | no | Default adaptive; frames only adaptive |
+| `duration` | integer | no |  |
+| `output_format` | `mp4` / `mov` | no |  |
+| `return_last_frame` | boolean | no |  |
+| `web_search` | boolean | no |  |
+| `nsfw_checker` | boolean | no |  |
+| `draft_task_id` | string | no | Draft finalize mode: task_id of a Seedance 2.5 draft (bytedance_seedance_video with draft) from the last 7 days -> render it in 1080p/4k |
+| `callBackUrl` | string | no |  |
 
 ### topaz_upscale_video
 
@@ -650,6 +912,24 @@ Generate speech from text using ElevenLabs TTS models (Turbo 2.5 by default, wit
 | `language_code` | string | no | Language code (ISO 639-1) for language enforcement (turbo model only) (default: `""`) |
 | `callBackUrl` | string | no | Optional: URL for task completion notifications (uses KIE_AI_CALLBACK_URL env var if not provided) |
 
+### elevenlabs_tts_v4
+
+ElevenLabs Eleven v4 text-to-speech (turbo: low-latency v4 Turbo): text + voice or a multi-voice dialogue, audio tags like [laughs], 90+ languages, free audio effects (radio/phone filter, background noise, room reverb, distance, pan).
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `turbo` | boolean | no | true = Eleven v4 Turbo (low latency); default false = Eleven v4 |
+| `text` | string | no | Text to speak (max 10000). Audio tags like [laughs], [whispers] work |
+| `voice` | string | no | Voice name or ID: Adam, Alice, Bill, Brian, Callum, Charlie, Chris, Daniel, Eric, George, Harry, Jessica, Laura, Liam, Lily, Matilda, River, Roger, Sarah, Will |
+| `dialogue` | array | no | Multi-voice dialogue instead of text+voice; combined text <= 10000 |
+| `stability` | number | no | 0-1 (default 0.5) |
+| `similarity_boost` | number | no | 0-1 (default 0.75) |
+| `language_code` | string | no | ISO code like de, en, fr; omit for auto-detect |
+| `audio_effects` | object | no | Free audio effects: filter, background noise, room, distance, pan |
+| `callBackUrl` | string | no |  |
+
 ### elevenlabs_ttsfx
 
 Generate sound effects from text descriptions using ElevenLabs Sound Effects v2 model
@@ -682,6 +962,36 @@ Text-to-speech and multi-speaker dialogue with Google Gemini TTS (3.8 Flash, 3.8
 | `scene` | string | no | 3.1 / 2.5 only: scene description |
 | `sample_context` | string | no | 3.1 / 2.5 only: overall tone |
 | `filler_words` | boolean | no | 3.8 only, two speakers: add natural filler words |
+| `callBackUrl` | string | no |  |
+
+### nemotron_transcribe
+
+NVIDIA Nemotron 3.5 Transcribe: speech-to-text for audio or video URLs (up to 60 min), optional word timestamps with speaker labels, or translation (target_language). The text is in the task result (resultObject.text).
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `audio_url` | string | yes | Public audio or video URL (MP3, WAV, M4A, FLAC, OGG, WEBM, MP4, MOV), <=60 min, <=200MB |
+| `timestamps` | boolean | no | Word timestamps and speaker labels (not with target_language) |
+| `target_language` | `en` / `zh` / `ja` / `ko` / `fr` / `de` / `es` / `pt` / `it` / `ru` / `nl` / `pl` / `cs` / `sk` / `hi` / `bg` / `hr` / `da` / `et` / `fi` / `hu` / `lv` / `lt` / `ro` / `sl` / `sv` / `th` / `uk` / `ar` / `el` / `he` / `mt` | no | Translate the transcript (to or from English works best) |
+| `callBackUrl` | string | no |  |
+
+### seed_audio
+
+ByteDance Seed Audio 1.5. Auto mode: prompt only -> text-to-audio (speech with scene sound; quote the exact words), video_url + prompt -> soundtrack for a video, video_url + target_language -> dub the video's speech into 30 languages, audio_url -> split audio into speech, sound effects and music tracks.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | string | no | Text/video-to-audio: the exact words to speak in quotes, e.g. Woman (warm): "Hello!". Timeline syntax allowed (00:02-00:05 ...). Separation: optional description of the tracks wanted |
+| `video_url` | string | no | MP4/MOV (4-360s, 480p-1080p) -> video-to-audio soundtrack, or video dubbing with target_language |
+| `target_language` | `zh` / `en` / `ja` / `ko` / `de` / `fr` / `pt-BR` / `th` / `id` / `vi` / `ms` / `fil` / `it` / `ru` / `nl` / `pl` / `tr` / `sv` / `es-ES` / `es-MX` / `ar` / `pt-PT` / `fi` / `da` / `no` / `cs` / `hu` / `el` / `ro` / `hi` | no | Video dubbing: translate the video's Chinese/English speech into this language (e.g. de, en, es-ES) |
+| `audio_url` | string | no | MP3/WAV (2-360s) -> audio separation into speech, sound effects and music tracks |
+| `reference_audio_urls` | array | no | Text/video-to-audio: up to 6 MP3/WAV voice references (2-30s each); refer to them in the prompt in order |
+| `reference_image_url` | string | no | Text-to-audio only: one scene image (not with reference_audio_urls) |
+| `output_format` | `mp3` / `wav` | no | Output audio format (default mp3) (default: `"mp3"`) |
 | `callBackUrl` | string | no |  |
 
 ### suno_generate_music

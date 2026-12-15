@@ -1,3 +1,4 @@
+import { isForkMarketApiType } from "./fork-schemas.js";
 import { validatePublicHttpUrl } from "./media-validation.js";
 import type {
   ByteDanceSeedanceVideoRequest,
@@ -507,7 +508,8 @@ export class KieAiClient {
       apiType === "flux3-image" ||
       apiType === "gpt-image-2" ||
       apiType === "z-image" ||
-      apiType === "grok-imagine"
+      apiType === "grok-imagine" ||
+      isForkMarketApiType(apiType ?? "")
     ) {
       return this.makeRequest<any>(`/jobs/recordInfo?taskId=${taskId}`, "GET");
     } else if (apiType === "runway-aleph-video") {

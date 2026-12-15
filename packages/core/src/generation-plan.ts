@@ -1,5 +1,11 @@
 import { createHash, randomUUID } from "crypto";
 import type { z } from "zod";
+import {
+  resolveLtxMode,
+  resolveNanoBanana3Mode,
+  resolveSeedAudioMode,
+  resolveSeedream55Mode,
+} from "./fork-schemas.js";
 import { getCatalogEntry } from "./model-catalog.js";
 import {
   creditsToUsd,
@@ -7,6 +13,7 @@ import {
   priceRequest,
   type UsdConversion,
 } from "./pricing/rate-card.js";
+import { resolvePixverseMode } from "./tools/pixverse_video.js";
 import type { ToolDef } from "./tools/types.js";
 import { resolveKling4Mode, resolveKlingOmniMode } from "./types.js";
 
@@ -193,7 +200,42 @@ export function resolveGenerationMode(
     case "kling_4_video":
       return resolveKling4Mode(args as Parameters<typeof resolveKling4Mode>[0]);
     case "pixverse_video":
-      return args.image_url ? "image-to-video" : "text-to-video";
+      return resolvePixverseMode(args);
+    case "nano_banana_3_image":
+      return resolveNanoBanana3Mode(args);
+    case "seedream_5_5_image":
+      return resolveSeedream55Mode(args);
+    case "kling_image":
+      return args.skill ? "long-image" : "image";
+    case "gpt_image_2_6":
+    case "minimax_h3_image":
+      return hasValues(args.input_urls) || hasValues(args.image_urls)
+        ? "image-to-image"
+        : "text-to-image";
+    case "ltx_video":
+      return resolveLtxMode(args);
+    case "longcat_avatar":
+    case "omnihuman_2_video":
+      return "avatar";
+    case "happywan_video":
+      return args.first_frame_url || args.last_frame_url
+        ? "frames-to-video"
+        : hasValues(args.reference_image_urls) ||
+            hasValues(args.reference_video_urls) ||
+            hasValues(args.reference_audio_urls)
+          ? "reference-to-video"
+          : "text-to-video";
+    case "grok_imagine_video":
+    case "gemini_omni_flash_video":
+      return args.task_id ? "extend" : "generate";
+    case "seedance_flash_video":
+      return args.draft_task_id ? "draft-finalize" : "generate";
+    case "seed_audio":
+      return resolveSeedAudioMode(args);
+    case "elevenlabs_tts_v4":
+      return hasValues(args.dialogue) ? "dialogue" : "text-to-speech";
+    case "nemotron_transcribe":
+      return args.target_language ? "translate" : "transcribe";
     case "vidu_video":
       return hasValues(args.reference_image_urls)
         ? "reference-to-video"
@@ -230,8 +272,38 @@ function resolveModel(tool: string, parsed: Record<string, unknown>): string {
     return `qwen3/${parsed.model === "qwen3-pro" ? "pro-" : ""}${mode}`;
   if (tool === "happyhorse_video") return `happyhorse-1-1/${mode}`;
   if (tool === "kling_omni_video") return `kling-3.0-omni/${mode}`;
-  if (tool === "kling_4_video") return `kling-4.0/${mode}`;
-  if (tool === "pixverse_video") return `pixverse-v6-max/${mode}`;
+  if (tool === "kling_4_video")
+    return `kling-4.0/${parsed.variant === "flash" ? "flash-" : ""}${mode}`;
+  if (tool === "pixverse_video")
+    return `${parsed.version === "v6-max" ? "pixverse-v6-max" : "pixverse-v7"}/${mode}`;
+  if (tool === "nano_banana_3_image")
+    return mode === "generate"
+      ? "nano-banana-3"
+      : `nano-banana-3-${mode === "layers" ? "layer-decomposition" : mode}`;
+  if (tool === "seedream_5_5_image") return `seedream/5-5-${mode}`;
+  if (tool === "kling_image") return `kling-4-0/${mode}`;
+  if (tool === "gpt_image_2_6")
+    return `gpt-image-2-6/${parsed.variant ?? "flare"}-${mode}`;
+  if (tool === "minimax_h3_image")
+    return `minimax-h3/${mode === "image-to-image" ? "image-edit" : mode}`;
+  if (tool === "ltx_video") return `ltx/2-5-${parsed.tier ?? "fast"}-${mode}`;
+  if (tool === "happywan_video")
+    return parsed.tier === "prime" ? "happywan/video-prime" : "happywan/video";
+  if (tool === "grok_imagine_video")
+    return mode === "extend"
+      ? "grok-imagine/extend"
+      : "grok-imagine-video-1-5-preview";
+  if (tool === "gemini_omni_flash_video")
+    return `google/gemini-omni-flash-1-2${mode === "extend" ? "-extend" : ""}`;
+  if (tool === "seedance_flash_video")
+    return mode === "draft-finalize"
+      ? "bytedance/seedance-2-5-draft"
+      : "bytedance/seedance-2-5-flash";
+  if (tool === "seed_audio") return `bytedance/seed-audio-1-5-${mode}`;
+  if (tool === "elevenlabs_tts_v4")
+    return parsed.turbo
+      ? "elevenlabs/text-to-speech-v4-turbo"
+      : "elevenlabs/text-to-speech-v4";
   if (tool === "vidu_video") return `vidu-q4/${mode}`;
   if (tool === "flux3_klein_image") return `flux-3/klein-${mode}`;
   if (tool === "gemini_tts")

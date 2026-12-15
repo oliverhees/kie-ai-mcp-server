@@ -5,7 +5,7 @@
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-SDK_v2-blue)](https://modelcontextprotocol.io)
 [![Transport](https://img.shields.io/badge/transport-stdio%20%7C%20streamable--http-green)](#-quick-start)
 [![Deploy](https://img.shields.io/badge/deploy-Coolify%20%7C%20Docker-8b5cf6)](#-self-host-on-coolify-recommended)
-[![AI Tools](https://img.shields.io/badge/AI_tools-37-orange)](#-what-you-get)
+[![AI Tools](https://img.shields.io/badge/AI_tools-52-orange)](#-what-you-get)
 
 [🇬🇧 English](README.md) · [🇩🇪 Deutsch](README.de.md) · [🇪🇸 Español (upstream)](README.es.md)
 
@@ -13,7 +13,7 @@
 
 **One MCP server for state-of-the-art AI generation — video, images, music, audio — running on _your own_ server.**
 
-This is a self-hostable build of the Kie.ai MCP server: **37 AI tools** (everything from upstream 5.6.2 plus 8 new models), with a ready-made **Coolify deploy over Streamable HTTP** so you can run it on your own infrastructure, reach it from anywhere, and keep your data and your API key on your own box.
+This is a self-hostable build of the Kie.ai MCP server: **52 AI tools** (everything from upstream 5.6.2 plus 23 new model tools), with a ready-made **Coolify deploy over Streamable HTTP** so you can run it on your own infrastructure, reach it from anywhere, and keep your data and your API key on your own box.
 
 > 🆕 **November 2026 update:** the fork now builds on upstream [felores/kie-ai-mcp-server](https://github.com/felores/kie-ai-mcp-server) **5.6.2** (monorepo with MCP server, CLI and agent skill) and adds **Kling 3.0 Omni, Kling 4.0, PixVerse V6, Vidu Q4, Topaz video upscale, Gemini TTS, ElevenLabs Dialogue v3, FLUX 3 Klein, Nano Banana Pro and 2.1**. Your 3.x Coolify setup keeps working: old variable names (`MCP_AUTH_TOKEN`, `PORT`, `HOST`), the old volume and the old `gpt_image_2` tool name are all still accepted. Details in the [CHANGELOG](CHANGELOG.md).
 
@@ -169,21 +169,36 @@ Priority: `ENABLED_TOOLS` > `TOOL_CATEGORIES` > `DISABLED_TOOLS` > all. Utility 
 
 ## 🎨 What You Get
 
-**37 AI tools** across image, video, and audio — Veo 3, Nano Banana 2 / Pro / 2.1, Suno, ElevenLabs, ByteDance Seedance 2.5 / Seedream, Qwen, GPT Image 2.5 (`gpt_image`, alias `gpt_image_2`), Flux 2, Flux Kontext, Wan 3.0 + Wan Image, Gemini Omni, OmniHuman, HappyHorse, Hailuo, Kling 3.0, Midjourney, Runway Aleph, Topaz, Recraft, Ideogram, and more. Each tool features smart mode detection (generate / edit / upscale in one). Plus planning with price preview (`prepare_media_generation` / `submit_media_generation`) and `wait_for_task`.
+**52 AI tools** across image, video, and audio — Veo 3, Nano Banana 2 / Pro / 2.1, Suno, ElevenLabs, ByteDance Seedance 2.5 / Seedream, Qwen, GPT Image 2.5 (`gpt_image`, alias `gpt_image_2`), Flux 2, Flux Kontext, Wan 3.0 + Wan Image, Gemini Omni, OmniHuman, HappyHorse, Hailuo, Kling 3.0, Midjourney, Runway Aleph, Topaz, Recraft, Ideogram, and more. Each tool features smart mode detection (generate / edit / upscale in one). Plus planning with price preview (`prepare_media_generation` / `submit_media_generation`) and `wait_for_task`.
 
 **New in this fork:**
 
 | Tool | Model | What it does |
 |------|-------|--------------|
 | `kling_omni_video` | Kling 3.0 Omni | Text-, image-, reference-to-video and transformation, 3–15 s, up to 4K, multi-shot, `@subjects` |
-| `kling_4_video` | Kling 4.0 | Reference-to-video (10 images, 5 videos, 7 subjects, 3 voices) and keyframe-to-video, 3–30 s |
-| `pixverse_video` | PixVerse V6 Max | Text- and image-to-video, 1–15 s, up to 1080p, native audio |
+| `kling_4_video` | Kling 4.0 + 4.0 Flash | Reference-to-video (10 images, 5 videos, 7 subjects, 3 voices) and keyframe-to-video, 3–30 s; `variant: "flash"` for the faster 720p model |
+| `pixverse_video` | PixVerse V7 + V6 Max | Text-, image- and reference-to-video (Fusion), V7: 3–60 s, up to 2K, native audio |
 | `vidu_video` | Vidu Q4 | Image- and reference-to-video, 3–16 s, up to 4K |
 | `topaz_upscale_video` | Topaz | Video upscale 1x / 2x / 4x |
 | `gemini_tts` | Gemini 3.8 Flash / Lite, 3.1 Flash, 2.5 Pro | Speech and multi-speaker dialogue, voice clone on 3.8 |
 | `elevenlabs_dialogue` | ElevenLabs v3 | Multi-voice dialogue with audio tags |
 | `flux3_klein_image` | FLUX 3 Klein | Fast, cheap text-to-image and editing |
 | `nano_banana_image` | + Nano Banana Pro, 2.1 | New `model` values in the existing tool |
+| `nano_banana_3_image` | Nano Banana 3 | Generate/edit up to 8K, plus upscale, segment (cut-outs) and layer split |
+| `seedream_5_5_image` | Seedream 5.5 | Text-to-image up to 3K, editing (10 images), layer decomposition |
+| `kling_image` | Kling Image 4.0 | Images up to 8K, series of 10, long images (ecommerce, webpage) |
+| `gpt_image_2_6` | GPT Image 2.6 Flare / Sunburst / Economy | Text-to-image and editing, png/jpeg/webp, animated gif, svg |
+| `minimax_h3_image` | MiniMax H3 Image | Text-to-image and editing (16 images), exact sizes |
+| `seedance_flash_video` | Seedance 2.5 Flash | Fast 480p/720p video; also renders 2.5 drafts in 1080p/4K |
+| `gemini_omni_flash_video` | Gemini Omni Flash 1.2 | Text/reference/frames/video-edit to video, 4K, plus extend |
+| `grok_imagine_video` | Grok Imagine Video 1.5 Preview | Image-to-video with loop and keyframes, plus extend |
+| `ltx_video` | LTX 2.5 Fast / Pro | Text-, image- and audio-to-video with sound, up to 20 s, 1440p |
+| `happywan_video` | HappyWan / Prime | Frames or multimodal references, edit/extend, 2–45 s |
+| `omnihuman_2_video` | OmniHuman 2.0 | Image + audio to talking video |
+| `longcat_avatar` | LongCat Avatar 1.6 | Talking-head lip sync from image + audio |
+| `seed_audio` | Seed Audio 1.5 | Speech with sound, video soundtrack, video dubbing (30 languages), stem split |
+| `elevenlabs_tts_v4` | ElevenLabs v4 / v4 Turbo | Speech and dialogue with free audio effects |
+| `nemotron_transcribe` | NVIDIA Nemotron 3.5 | Speech-to-text with timestamps and translation |
 
 **→ [Full tool reference](docs/TOOLS.md)** · [Database & tasks](docs/DATABASE.md) · [Admin config](docs/ADMIN.md)
 

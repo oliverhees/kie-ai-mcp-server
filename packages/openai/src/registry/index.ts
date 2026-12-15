@@ -1020,6 +1020,30 @@ export const OPENAI_EXCLUSIONS: Readonly<Record<string, string>> = {
     "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
   flux3_klein_image:
     "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  nano_banana_3_image:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  seedream_5_5_image:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  kling_image:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  gpt_image_2_6:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  minimax_h3_image:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  ltx_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  longcat_avatar:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  omnihuman_2_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  happywan_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  grok_imagine_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  gemini_omni_flash_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  seedance_flash_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
 };
 export const OPENAI_OPERATION_EXCLUSIONS: Readonly<
   Record<string, Readonly<Record<string, string>>>
