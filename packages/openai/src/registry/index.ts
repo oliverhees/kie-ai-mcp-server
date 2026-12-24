@@ -1044,6 +1044,24 @@ export const OPENAI_EXCLUSIONS: Readonly<Record<string, string>> = {
     "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
   seedance_flash_video:
     "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  muse_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  seedance_2_6_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  kling_4_5_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  magi_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  kie_upscale_video:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  ideogram_image:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  seed3d_model:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  kie_upscale_image:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
+  nsfw_moderation:
+    "fork model (oliverhees): available over MCP and CLI, not mapped to OpenAI routes yet",
 };
 export const OPENAI_OPERATION_EXCLUSIONS: Readonly<
   Record<string, Readonly<Record<string, string>>>

@@ -282,7 +282,7 @@ export const getTaskStatusTool: ToolDef<typeof GetTaskStatusSchema> = {
           ...FORK_MARKET_API_TYPES.audio,
         ];
 
-        let taskType: "image" | "video" | "audio" = "image";
+        let taskType: "image" | "video" | "audio" | "3d" = "image";
         let recommendedInterval = 15; // Default for images
         let maxWaitTime = 300; // 5 minutes default
 
@@ -299,6 +299,12 @@ export const getTaskStatusTool: ToolDef<typeof GetTaskStatusSchema> = {
             taskType = "audio";
             recommendedInterval = 20;
             maxWaitTime = 240; // 4 minutes for audio
+          } else if (
+            FORK_MARKET_API_TYPES.model3d.some((model) => model === apiType)
+          ) {
+            taskType = "3d";
+            recommendedInterval = 30;
+            maxWaitTime = 600; // 10 minutes for 3D models
           }
         }
 

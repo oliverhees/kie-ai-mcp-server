@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Fork (oliverhees) - 2026-12-24
+
+New Kie.ai models since 2026-12-15, plus four November models the last round missed (contracts from docs.kie.ai, read 2026-12-24). Upstream has no new release since 5.6.2.
+
+### Added
+- `muse_video`: Muse Video 2.0, 720p with sound, 4-30s; text, references (20 images, 5 videos, 5 audios) and continuation of a previous shot.
+- `seedance_2_6_video`: Seedance 2.6 (up to 4K) and 2.6 Flash (`variant: "flash"`), including edit and extend.
+- `kling_4_5_video`: Kling 4.5 Preview, 3-45s, start/end frame, 480p drafts and 1080p finalize. Without `duration`, Kie.ai bills the length named in the prompt, else 30 seconds.
+- `magi_video`: MAGI-2 text-, image- and reference-to-video in 1080p with sound.
+- `ideogram_image`: Ideogram 4.6 Dev text-to-image and editing.
+- `seed3d_model`: Seed3D 3.0 image-to-3D and mesh texturing (result is a ZIP). Listed in the `image` category.
+- `kie_upscale_image`, `kie_upscale_video`: Kie.ai's own upscalers.
+- `nsfw_moderation`: text and image check with a pass or block verdict.
+- `get_task_status` reports `task_type: "3d"` with a longer wait time for 3D models.
+
+### Changed
+- MCP SDK `@modelcontextprotocol/server` and `client` 2.5.0 -> 2.6.0.
+
+### Not added
+- Chat models (Claude, GPT, Gemini, Grok, ...): this server covers media generation.
+
 ## Fork (oliverhees) - 2026-12-15
 
 New Kie.ai models from the December 2026 market (contracts from docs.kie.ai, read 2026-12-15). Upstream has no new release since 5.6.2.

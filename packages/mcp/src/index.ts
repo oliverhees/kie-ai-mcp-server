@@ -87,6 +87,10 @@ export class KieAiMcpServer {
       "kling_image", // fork
       "gpt_image_2_6", // fork
       "minimax_h3_image", // fork
+      "ideogram_image", // fork
+      "seed3d_model", // fork
+      "kie_upscale_image", // fork
+      "nsfw_moderation", // fork
       "wan_image",
       "flux_kontext_image",
       "flux2_image",
@@ -123,6 +127,11 @@ export class KieAiMcpServer {
       "grok_imagine_video",
       "gemini_omni_flash_video",
       "seedance_flash_video",
+      "muse_video",
+      "seedance_2_6_video",
+      "kling_4_5_video",
+      "magi_video",
+      "kie_upscale_video",
     ],
     audio: [
       "suno_generate_music",

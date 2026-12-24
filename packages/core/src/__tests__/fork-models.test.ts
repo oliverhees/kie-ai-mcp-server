@@ -8,7 +8,7 @@ import { KieAiClient } from "../kie-ai-client.js";
 import { getTool, TOOL_REGISTRY } from "../tools/index.js";
 import type { ToolContext } from "../tools/types.js";
 
-// Fork (oliverhees) models. Request shapes follow docs.kie.ai/market (2026-11-04, 2026-12-15).
+// Fork (oliverhees) models. Request shapes follow docs.kie.ai/market (2026-11-04, 2026-12-15, 2026-12-24).
 
 const image = "https://example.com/image.png";
 const image2 = "https://example.com/image2.png";
@@ -607,6 +607,169 @@ const routes: Route[] = [
     apiType: "nano-banana-image",
     input: { prompt, image_input: [], aspect_ratio: "1:8" },
   },
+  // 2026-12-24 round
+  {
+    tool: "muse_video",
+    args: { prompt, duration: 10 },
+    model: "muse/video-2-0",
+    apiType: "muse-video",
+    input: { prompt, duration: 10 },
+    // Kie.ai answers 422 to these names
+    absent: ["images", "aspect_ratio", "watermark"],
+  },
+  {
+    tool: "muse_video",
+    args: {
+      prompt: "use @Image1 as the first frame, move like @Video1",
+      reference_images: [image],
+      reference_videos: [video],
+      ratio: "9:16",
+      duration: -1,
+    },
+    model: "muse/video-2-0",
+    apiType: "muse-video",
+    input: {
+      reference_images: [image],
+      reference_videos: [video],
+      ratio: "9:16",
+      duration: -1,
+    },
+  },
+  {
+    tool: "muse_video",
+    args: { prompt: "the previous video goes on", previous_video: video },
+    model: "muse/video-2-0",
+    apiType: "muse-video",
+    input: { previous_video: video },
+  },
+  {
+    tool: "seedance_2_6_video",
+    args: { prompt, resolution: "4k" },
+    model: "bytedance/seedance-2-6",
+    apiType: "seedance-2-6-video",
+    input: { prompt, resolution: "4k" },
+    absent: ["variant"],
+  },
+  {
+    tool: "seedance_2_6_video",
+    args: {
+      prompt,
+      variant: "flash",
+      reference_video_urls: [video],
+      omni_reference_task_type: "edit",
+    },
+    model: "bytedance/seedance-2-6-flash",
+    apiType: "seedance-2-6-video",
+    input: { omni_reference_task_type: "edit", duration: -1 },
+  },
+  {
+    tool: "kling_4_5_video",
+    args: { prompt, duration: 45, aspect_ratio: "9:16" },
+    model: "kling-4.5-preview/text-to-video",
+    apiType: "kling-4.5-video",
+    input: { prompt, duration: 45, aspect_ratio: "9:16" },
+  },
+  {
+    tool: "kling_4_5_video",
+    args: { first_frame_url: image, last_frame_url: image2, draft: true },
+    model: "kling-4.5-preview/image-to-video",
+    apiType: "kling-4.5-video",
+    input: { first_frame_url: image, last_frame_url: image2, draft: true },
+    absent: ["resolution", "aspect_ratio"],
+  },
+  {
+    tool: "kling_4_5_video",
+    args: { draft_task_id: "draft-1" },
+    model: "kling-4.5-preview/draft-to-video",
+    apiType: "kling-4.5-video",
+    input: { draft_task_id: "draft-1" },
+    absent: ["prompt", "resolution", "duration", "draft"],
+  },
+  {
+    tool: "magi_video",
+    args: { prompt, aspect_ratio: "21:9" },
+    model: "magi-2/text-to-video",
+    apiType: "magi-2-video",
+    input: { prompt, aspect_ratio: "21:9" },
+  },
+  {
+    tool: "magi_video",
+    args: { prompt, first_frame_url: image, generate_audio: false },
+    model: "magi-2/image-to-video",
+    apiType: "magi-2-video",
+    input: { first_frame_url: image, generate_audio: false },
+    absent: ["aspect_ratio"],
+  },
+  {
+    tool: "magi_video",
+    args: { prompt, reference_audio_urls: [video] },
+    model: "magi-2/reference-to-video",
+    apiType: "magi-2-video",
+    input: { reference_audio_urls: [video] },
+  },
+  {
+    tool: "ideogram_image",
+    args: { prompt, width: 3072, height: 2048 },
+    model: "ideogram/v4-6-dev-text-to-image",
+    apiType: "ideogram-4-6-image",
+    input: { prompt, image_size: { width: 3072, height: 2048 } },
+    absent: ["width", "height"],
+  },
+  {
+    tool: "ideogram_image",
+    args: { prompt, image_url: image, reference_image_urls: [image2] },
+    model: "ideogram/v4-6-dev-edit",
+    apiType: "ideogram-4-6-image",
+    input: {
+      image_url: image,
+      reference_image_urls: [image2],
+      image_size: "auto",
+    },
+    absent: ["enable_prompt_expansion"],
+  },
+  {
+    tool: "seed3d_model",
+    args: {
+      front_image_url: image,
+      geometry_quality: "high",
+      geometry_detail: "micro",
+      texture: false,
+      file_format: "stl",
+    },
+    model: "bytedance/seed3d-3-0-image-to-3d",
+    apiType: "seed3d-model",
+    input: { front_image_url: image, texture: false, file_format: "stl" },
+    absent: ["mesh_url", "preserve_uv"],
+  },
+  {
+    tool: "seed3d_model",
+    args: { mesh_url: "https://example.com/m.glb", front_image_url: image },
+    model: "bytedance/seed3d-3-0-mesh-to-texture",
+    apiType: "seed3d-model",
+    input: { mesh_url: "https://example.com/m.glb", front_image_url: image },
+    absent: ["geometry_quality", "face_count", "geometry_detail", "texture"],
+  },
+  {
+    tool: "kie_upscale_image",
+    args: { image_url: image },
+    model: "kie/image-upscale",
+    apiType: "kie-image-upscale",
+    input: { image_url: image, upscale_factor: "2" },
+  },
+  {
+    tool: "kie_upscale_video",
+    args: { video_url: video, resolution: "4K" },
+    model: "video/upscale",
+    apiType: "kie-video-upscale",
+    input: { video_url: video, resolution: "4K" },
+  },
+  {
+    tool: "nsfw_moderation",
+    args: { text: prompt, scene: "strict" },
+    model: "kie/nsfw-moderation",
+    apiType: "nsfw-moderation",
+    input: { text: prompt, scene: "strict" },
+  },
 ];
 
 test.each(routes)(
@@ -647,6 +810,27 @@ test.each(routes)(
     expect(plan.items[0].model).toBe(model);
   },
 );
+
+test("Seed3D tasks get a 3D polling hint", async () => {
+  jest.spyOn(globalThis, "fetch").mockImplementation(
+    async () =>
+      new Response(
+        JSON.stringify({
+          code: 200,
+          data: { taskId: "task-3d", state: "waiting" },
+        }),
+      ),
+  );
+  await getTool("seed3d_model")!.run({ front_image_url: image }, ctx);
+  const status = await getTool("get_task_status")!.run(
+    { task_id: "task-3d" },
+    ctx,
+  );
+  expect(JSON.parse(status.content[0].text).polling_strategy).toMatchObject({
+    task_type: "3d",
+    max_wait_time_seconds: 600,
+  });
+});
 
 test.each([
   ["kling_omni_video", { prompt, mode: "image-to-video" }],
@@ -754,6 +938,70 @@ test.each([
     "nemotron_transcribe",
     { audio_url: video, timestamps: true, target_language: "en" },
   ],
+  // 2026-12-24 round
+  ["muse_video", {}],
+  ["muse_video", { prompt: "  " }],
+  ["muse_video", { prompt, duration: 3 }],
+  ["muse_video", { prompt, duration: 31 }],
+  ["muse_video", { prompt: "use @Image1" }],
+  ["muse_video", { prompt: "use @Image2", reference_images: [image] }],
+  [
+    "muse_video",
+    { prompt, reference_images: Array.from({ length: 21 }, () => image) },
+  ],
+  ["seedance_2_6_video", {}],
+  ["seedance_2_6_video", { prompt, variant: "flash", resolution: "4k" }],
+  [
+    "seedance_2_6_video",
+    {
+      prompt,
+      variant: "flash",
+      reference_image_urls: Array.from({ length: 11 }, () => image),
+    },
+  ],
+  ["seedance_2_6_video", { prompt, last_frame_url: image }],
+  ["seedance_2_6_video", { prompt, omni_reference_task_type: "reference" }],
+  [
+    "seedance_2_6_video",
+    {
+      prompt,
+      reference_image_urls: [image],
+      omni_reference_task_type: "extend",
+    },
+  ],
+  [
+    "seedance_2_6_video",
+    {
+      prompt,
+      reference_video_urls: [video],
+      omni_reference_task_type: "edit",
+      duration: 5,
+    },
+  ],
+  ["kling_4_5_video", {}],
+  ["kling_4_5_video", { prompt, duration: 46 }],
+  ["kling_4_5_video", { prompt, last_frame_url: image }],
+  ["kling_4_5_video", { prompt, draft: true, resolution: "1080p" }],
+  ["kling_4_5_video", { draft_task_id: "d", prompt }],
+  ["kling_4_5_video", { first_frame_url: image, aspect_ratio: "16:9" }],
+  [
+    "magi_video",
+    { prompt, first_frame_url: image, reference_image_urls: [image2] },
+  ],
+  ["magi_video", { prompt, last_frame_url: image }],
+  ["ideogram_image", { prompt, reference_image_urls: [image] }],
+  ["ideogram_image", { prompt, width: 1024 }],
+  ["ideogram_image", { prompt, width: 1000, height: 1024 }],
+  ["ideogram_image", { prompt, width: 4096, height: 256 }],
+  ["seed3d_model", {}],
+  ["seed3d_model", { front_image_url: image, file_format: "stl" }],
+  ["seed3d_model", { front_image_url: image, geometry_detail: "micro" }],
+  ["seed3d_model", { front_image_url: image, face_count: 2000000 }],
+  ["seed3d_model", { front_image_url: image, preserve_uv: true }],
+  ["seed3d_model", { front_image_url: image, mesh_url: image, texture: true }],
+  ["kie_upscale_image", { image_url: image, upscale_factor: "3" }],
+  ["kie_upscale_video", { video_url: video, resolution: "8K" }],
+  ["nsfw_moderation", { scene: "strict" }],
 ])("%s rejects invalid input (case %#)", async (tool, args) => {
   const fetchMock = jest.spyOn(globalThis, "fetch");
   const result = await getTool(tool)!.run(args, ctx);

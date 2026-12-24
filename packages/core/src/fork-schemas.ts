@@ -14,6 +14,9 @@ export const FORK_MARKET_API_TYPES = {
     "kling-image",
     "gpt-image-2-6",
     "minimax-h3-image",
+    "ideogram-4-6-image",
+    "kie-image-upscale",
+    "nsfw-moderation",
   ],
   video: [
     "ltx-video",
@@ -23,8 +26,14 @@ export const FORK_MARKET_API_TYPES = {
     "grok-imagine-video",
     "gemini-omni-flash-video",
     "seedance-flash-video",
+    "muse-video",
+    "seedance-2-6-video",
+    "kling-4.5-video",
+    "magi-2-video",
+    "kie-video-upscale",
   ],
   audio: ["seed-audio", "elevenlabs-tts-v4", "nemotron-transcribe"],
+  model3d: ["seed3d-model"],
 } as const;
 
 export type ForkMarketApiType =
@@ -34,6 +43,7 @@ const ALL_FORK_MARKET_API_TYPES: readonly string[] = [
   ...FORK_MARKET_API_TYPES.image,
   ...FORK_MARKET_API_TYPES.video,
   ...FORK_MARKET_API_TYPES.audio,
+  ...FORK_MARKET_API_TYPES.model3d,
 ];
 
 export function isForkMarketApiType(
@@ -1565,3 +1575,641 @@ export const SeedanceFlashVideoSchema = z
 export type SeedanceFlashVideoRequest = z.infer<
   typeof SeedanceFlashVideoSchema
 >;
+
+// ---------------------------------------------------------------------------
+// 2026-12-24 round (docs.kie.ai/market, checked 2026-12-24)
+// ---------------------------------------------------------------------------
+
+/** Adds one issue per set key that the selected mode does not accept. */
+function rejectKeys(
+  data: Record<string, unknown>,
+  keys: readonly string[],
+  mode: string,
+  fail: (message: string, path: string) => void,
+) {
+  for (const key of keys)
+    if (data[key] !== undefined) fail(`${mode} does not take ${key}`, key);
+}
+
+// ---------------------------------------------------------------------------
+// Muse Video 2.0
+// ---------------------------------------------------------------------------
+
+export type MuseVideoMode =
+  | "text-to-video"
+  | "reference-to-video"
+  | "continue-video";
+
+export function resolveMuseVideoMode(args: {
+  previous_video?: unknown;
+  reference_images?: unknown;
+  reference_videos?: unknown;
+  reference_audios?: unknown;
+}): MuseVideoMode {
+  if (args.previous_video) return "continue-video";
+  return args.reference_images || args.reference_videos || args.reference_audios
+    ? "reference-to-video"
+    : "text-to-video";
+}
+
+export const MuseVideoSchema = z
+  .object({
+    prompt: z
+      .string()
+      .max(32000)
+      .refine((v) => v.trim().length > 0, "prompt cannot be blank")
+      .describe(
+        'Video description. Refer to media as @Image1, @Video1, @Audio1 (case-sensitive, array order), e.g. "use @Image1 as the first frame". With previous_video describe only what happens next and call it "the previous video"',
+      ),
+    reference_images: z
+      .array(httpUrl)
+      .min(1)
+      .max(20)
+      .optional()
+      .describe("Up to 20 images, mentioned as @Image1, @Image2 ..."),
+    reference_videos: z
+      .array(httpUrl)
+      .min(1)
+      .max(5)
+      .optional()
+      .describe("Up to 5 MP4/MOV, together <=30s, mentioned as @Video1 ..."),
+    reference_audios: z
+      .array(httpUrl)
+      .min(1)
+      .max(5)
+      .optional()
+      .describe("Up to 5 WAV/MP3/OGG/FLAC/M4A, mentioned as @Audio1 ..."),
+    previous_video: httpUrl
+      .optional()
+      .describe(
+        "Continue this shot; the result is a new clip, not the two clips joined",
+      ),
+    ratio: z
+      .enum(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "auto"])
+      .optional()
+      .describe("Aspect ratio (default 16:9; auto = model picks from prompt)"),
+    duration: z
+      .number()
+      .int()
+      .min(-1)
+      .max(30)
+      .refine((v) => v === -1 || v >= 4, "duration is -1 (auto) or 4-30")
+      .optional()
+      .describe("4-30 seconds, or -1 = model picks (default about 10)"),
+    nsfw_checker: z.boolean().optional(),
+    callBackUrl,
+  })
+  .superRefine((d, ctx) => {
+    const available: Record<string, number> = {
+      Image: d.reference_images?.length ?? 0,
+      Video: d.reference_videos?.length ?? 0,
+      Audio: d.reference_audios?.length ?? 0,
+    };
+    for (const [mention, kind, index] of d.prompt.matchAll(
+      /@(Image|Video|Audio)(\d+)/g,
+    ))
+      if (Number(index) < 1 || Number(index) > available[kind])
+        ctx.addIssue({
+          code: "custom",
+          message: `${mention} has no matching entry in reference_${kind.toLowerCase()}s`,
+          path: ["prompt"],
+        });
+  });
+export type MuseVideoRequest = z.infer<typeof MuseVideoSchema>;
+
+// ---------------------------------------------------------------------------
+// Seedance 2.6 + 2.6 Flash
+// ---------------------------------------------------------------------------
+
+const seedanceAsset = z
+  .string()
+  .regex(/^(https?|asset):\/\/.+/, "Must be an http(s) URL or asset://id");
+
+export const Seedance26VideoSchema = z
+  .object({
+    prompt: z
+      .string()
+      .min(1)
+      .max(20480)
+      .optional()
+      .describe("Prompt (required unless media is given)"),
+    variant: z
+      .enum(["standard", "flash"])
+      .default("standard")
+      .optional()
+      .describe(
+        "standard = Seedance 2.6 (up to 4k, 30 images, 10 videos, 10 audios); flash = Seedance 2.6 Flash (up to 1080p, 10 images, 5 videos, 5 audios)",
+      ),
+    first_frame_url: seedanceAsset
+      .optional()
+      .describe("Start frame: image URL or asset://id (not with reference_*)"),
+    last_frame_url: seedanceAsset
+      .optional()
+      .describe("End frame, needs first_frame_url"),
+    reference_image_urls: z
+      .array(seedanceAsset)
+      .min(1)
+      .max(30)
+      .optional()
+      .describe("jpeg/png/webp: up to 30 (flash: 10)"),
+    reference_video_urls: z
+      .array(seedanceAsset)
+      .min(1)
+      .max(10)
+      .optional()
+      .describe("mp4/mov/mkv, 2-30s each, total <=30s: up to 10 (flash: 5)"),
+    reference_audio_urls: z
+      .array(seedanceAsset)
+      .min(1)
+      .max(10)
+      .optional()
+      .describe(
+        "wav/mp3/aac/ogg, 2-30s each, total <=30s: up to 10 (flash: 5)",
+      ),
+    omni_reference_task_type: z
+      .enum(["auto", "reference", "edit", "extend"])
+      .optional()
+      .describe(
+        "References only. edit/extend change or continue the reference video; edit keeps its length (video 4-30s)",
+      ),
+    generate_audio: z.boolean().optional().describe("Default true"),
+    resolution: z
+      .enum(["720p", "1080p", "4k"])
+      .optional()
+      .describe("Default 720p; 4k only with variant standard"),
+    aspect_ratio: z
+      .enum(["1:1", "4:3", "3:4", "16:9", "9:16", "21:9", "adaptive"])
+      .optional()
+      .describe("Default adaptive"),
+    duration: z
+      .number()
+      .int()
+      .min(-1)
+      .max(30)
+      .refine((v) => v === -1 || v >= 4, "duration is -1 (auto) or 4-30")
+      .optional()
+      .describe("4-30 seconds (default 5), or -1 = model picks"),
+    output_format: z.enum(["mp4", "mov"]).optional(),
+    return_last_frame: z
+      .boolean()
+      .optional()
+      .describe("Also return the last frame as JPEG (lastFrameUrl)"),
+    web_search: z.boolean().optional(),
+    nsfw_checker: z.boolean().optional(),
+    callBackUrl,
+  })
+  .superRefine((d, ctx) => {
+    const fail = (message: string, path: string) =>
+      ctx.addIssue({ code: "custom", message, path: [path] });
+    const frames = !!(d.first_frame_url || d.last_frame_url);
+    const refs = !!(
+      d.reference_image_urls ||
+      d.reference_video_urls ||
+      d.reference_audio_urls
+    );
+    if (d.variant === "flash") {
+      if (d.resolution === "4k")
+        fail("Seedance 2.6 Flash is 720p or 1080p", "resolution");
+      for (const [key, max] of [
+        ["reference_image_urls", 10],
+        ["reference_video_urls", 5],
+        ["reference_audio_urls", 5],
+      ] as const)
+        if ((d[key]?.length ?? 0) > max)
+          fail(`Seedance 2.6 Flash takes at most ${max} ${key}`, key);
+    }
+    if (!d.prompt && !frames && !refs) fail("prompt is required", "prompt");
+    if (d.last_frame_url && !d.first_frame_url)
+      fail("last_frame_url needs first_frame_url", "last_frame_url");
+    if (frames && refs)
+      fail("Frames cannot be combined with references", "first_frame_url");
+    const t = d.omni_reference_task_type;
+    if (t && !refs)
+      fail(
+        "omni_reference_task_type needs references",
+        "omni_reference_task_type",
+      );
+    if (t === "edit" || t === "extend") {
+      if (!d.reference_video_urls)
+        fail(`${t} needs reference_video_urls`, "reference_video_urls");
+      if (d.aspect_ratio && d.aspect_ratio !== "adaptive")
+        fail(`${t} needs aspect_ratio adaptive`, "aspect_ratio");
+    }
+    if (t === "edit" && d.duration !== undefined && d.duration !== -1)
+      fail("edit needs duration -1", "duration");
+  });
+export type Seedance26VideoRequest = z.infer<typeof Seedance26VideoSchema>;
+
+// ---------------------------------------------------------------------------
+// Kling 4.5 Preview
+// ---------------------------------------------------------------------------
+
+export type Kling45Mode = "text-to-video" | "image-to-video" | "draft-to-video";
+
+export function resolveKling45Mode(args: {
+  draft_task_id?: unknown;
+  first_frame_url?: unknown;
+}): Kling45Mode {
+  if (args.draft_task_id) return "draft-to-video";
+  return args.first_frame_url ? "image-to-video" : "text-to-video";
+}
+
+export const Kling45VideoSchema = z
+  .object({
+    prompt: z
+      .string()
+      .min(1)
+      .max(52000)
+      .optional()
+      .describe(
+        "Required for text-to-video, optional with first_frame_url. Max 52000 characters (English) or 22000 (other scripts)",
+      ),
+    first_frame_url: httpUrl
+      .optional()
+      .describe("Start frame (JPG/PNG, max 30MB) -> image-to-video"),
+    last_frame_url: httpUrl
+      .optional()
+      .describe("End frame, needs first_frame_url"),
+    duration: z
+      .number()
+      .int()
+      .min(3)
+      .max(45)
+      .optional()
+      .describe(
+        "3-45 seconds. Set it to control cost: when omitted, the length stated in the prompt is used, else 30 seconds are generated and billed",
+      ),
+    resolution: z
+      .enum(["480p", "1080p"])
+      .optional()
+      .describe("Default 1080p (480p with draft)"),
+    aspect_ratio: z
+      .enum(["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"])
+      .optional()
+      .describe("Text-to-video only (default auto)"),
+    draft: z
+      .boolean()
+      .optional()
+      .describe(
+        "Make a 480p draft that can be turned into a 1080p video within 14 days via draft_task_id",
+      ),
+    draft_task_id: z
+      .string()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe(
+        "Finalize mode: task_id of a succeeded draft -> same video in 1080p (billed again). Takes no other input",
+      ),
+    callBackUrl,
+  })
+  .superRefine((d, ctx) => {
+    const fail = (message: string, path: string) =>
+      ctx.addIssue({ code: "custom", message, path: [path] });
+    if (d.draft_task_id) {
+      rejectKeys(
+        d,
+        [
+          "prompt",
+          "first_frame_url",
+          "last_frame_url",
+          "duration",
+          "resolution",
+          "aspect_ratio",
+          "draft",
+        ],
+        "Draft finalize",
+        fail,
+      );
+      return;
+    }
+    if (d.last_frame_url && !d.first_frame_url)
+      fail("last_frame_url needs first_frame_url", "last_frame_url");
+    if (!d.prompt && !d.first_frame_url)
+      fail("prompt is required for text-to-video", "prompt");
+    if (d.first_frame_url && d.aspect_ratio)
+      fail("aspect_ratio is text-to-video only", "aspect_ratio");
+    if (d.draft && d.resolution === "1080p")
+      fail("A draft is always 480p", "resolution");
+  });
+export type Kling45VideoRequest = z.infer<typeof Kling45VideoSchema>;
+
+// ---------------------------------------------------------------------------
+// MAGI-2
+// ---------------------------------------------------------------------------
+
+export type MagiMode =
+  | "text-to-video"
+  | "image-to-video"
+  | "reference-to-video";
+
+export function resolveMagiMode(args: {
+  first_frame_url?: unknown;
+  reference_image_urls?: unknown;
+  reference_video_urls?: unknown;
+  reference_audio_urls?: unknown;
+}): MagiMode {
+  if (args.first_frame_url) return "image-to-video";
+  return args.reference_image_urls ||
+    args.reference_video_urls ||
+    args.reference_audio_urls
+    ? "reference-to-video"
+    : "text-to-video";
+}
+
+export const MagiVideoSchema = z
+  .object({
+    prompt: z
+      .string()
+      .min(1)
+      .max(15000)
+      .describe("Subjects, action, camera and sound; put dialogue in quotes"),
+    first_frame_url: httpUrl
+      .optional()
+      .describe("Start frame -> image-to-video (output keeps its ratio)"),
+    last_frame_url: httpUrl
+      .optional()
+      .describe("End frame, needs first_frame_url"),
+    reference_image_urls: z.array(httpUrl).min(1).max(10).optional(),
+    reference_video_urls: z
+      .array(httpUrl)
+      .min(1)
+      .max(5)
+      .optional()
+      .describe("MP4/MOV, 2-30s each, total <=30s"),
+    reference_audio_urls: z
+      .array(httpUrl)
+      .min(1)
+      .max(5)
+      .optional()
+      .describe("MP3/WAV, 2-30s each, total <=30s"),
+    duration: z
+      .number()
+      .int()
+      .min(4)
+      .max(30)
+      .default(5)
+      .optional()
+      .describe("4-30 seconds (default 5)"),
+    aspect_ratio: z
+      .enum(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"])
+      .optional()
+      .describe("Default 16:9; not with first_frame_url"),
+    generate_audio: z.boolean().optional().describe("Default true"),
+    seed: z.number().int().min(0).max(2147483647).optional(),
+    callBackUrl,
+  })
+  .superRefine((d, ctx) => {
+    const fail = (message: string, path: string) =>
+      ctx.addIssue({ code: "custom", message, path: [path] });
+    if (d.last_frame_url && !d.first_frame_url)
+      fail("last_frame_url needs first_frame_url", "last_frame_url");
+    if (d.first_frame_url)
+      rejectKeys(
+        d,
+        [
+          "reference_image_urls",
+          "reference_video_urls",
+          "reference_audio_urls",
+          "aspect_ratio",
+        ],
+        "Image-to-video",
+        fail,
+      );
+  });
+export type MagiVideoRequest = z.infer<typeof MagiVideoSchema>;
+
+// ---------------------------------------------------------------------------
+// Ideogram 4.6 Dev
+// ---------------------------------------------------------------------------
+
+const ideogramSide = z
+  .number()
+  .int()
+  .min(256)
+  .max(4096)
+  .multipleOf(32)
+  .optional();
+
+export const IdeogramImageSchema = z
+  .object({
+    prompt: z
+      .string()
+      .min(1)
+      .max(5000)
+      .describe("Image description, or the editing instruction with image_url"),
+    image_url: httpUrl
+      .optional()
+      .describe("Image to edit (JPG/PNG/WEBP, max 30MB) -> edit mode"),
+    reference_image_urls: z
+      .array(httpUrl)
+      .min(1)
+      .max(4)
+      .optional()
+      .describe("Edit mode: up to 4 images to combine into the result"),
+    image_size: z
+      .enum([
+        "auto",
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9",
+      ])
+      .optional()
+      .describe(
+        "Preset (default auto: 2048x2048, or the source size when editing). Only auto keeps untouched areas of an edited image unchanged",
+      ),
+    width: ideogramSide.describe(
+      "Custom width 256-4096, multiple of 32, with height (instead of image_size)",
+    ),
+    height: ideogramSide.describe("Custom height, see width; max ratio 6:1"),
+    enable_prompt_expansion: z
+      .boolean()
+      .optional()
+      .describe("Text-to-image only (default true); false is much faster"),
+    seed: z.number().int().min(0).max(2147483647).optional(),
+    callBackUrl,
+  })
+  .superRefine((d, ctx) => {
+    const fail = (message: string, path: string) =>
+      ctx.addIssue({ code: "custom", message, path: [path] });
+    if (d.reference_image_urls && !d.image_url)
+      fail("reference_image_urls needs image_url", "reference_image_urls");
+    if (d.image_url && d.enable_prompt_expansion !== undefined)
+      fail(
+        "enable_prompt_expansion is text-to-image only",
+        "enable_prompt_expansion",
+      );
+    if ((d.width === undefined) !== (d.height === undefined))
+      fail("width and height must be set together", "width");
+    if (d.width && d.height) {
+      if (d.image_size)
+        fail("Use either image_size or width/height", "image_size");
+      if (Math.max(d.width, d.height) > 6 * Math.min(d.width, d.height))
+        fail("The long side may be at most 6 times the short side", "width");
+    }
+  });
+export type IdeogramImageRequest = z.infer<typeof IdeogramImageSchema>;
+
+// ---------------------------------------------------------------------------
+// Seed3D 3.0 (ByteDance)
+// ---------------------------------------------------------------------------
+
+export const SEED3D_FACE_RANGES = {
+  low: [10_000, 500_000],
+  medium: [30_000, 1_000_000],
+  high: [30_000, 2_000_000],
+  xhigh: [1_500_000, 2_500_000],
+  ultra: [2_000_000, 3_500_000],
+} as const;
+
+const seed3dUrl = httpUrl.max(2048);
+
+export const Seed3dModelSchema = z
+  .object({
+    front_image_url: seed3dUrl.describe(
+      "Required: photo of the object from the front, plain background works best",
+    ),
+    back_image_url: seed3dUrl.optional().describe("Same object from the back"),
+    left_image_url: seed3dUrl.optional().describe("Same object from the left"),
+    right_image_url: seed3dUrl
+      .optional()
+      .describe("Same object from the right"),
+    top_image_url: seed3dUrl.optional().describe("Same object from the top"),
+    bottom_image_url: seed3dUrl
+      .optional()
+      .describe("Same object from the bottom"),
+    mesh_url: seed3dUrl
+      .optional()
+      .describe(
+        "Texture mode: direct link to an untextured GLB (no ZIP) that gets PBR textures from the photos",
+      ),
+    geometry_quality: z
+      .enum(["low", "medium", "high", "xhigh", "ultra"])
+      .optional()
+      .describe(
+        "Image-to-3D: mesh detail (default medium). Higher is slower and costs more",
+      ),
+    face_count: z
+      .number()
+      .int()
+      .optional()
+      .describe(
+        "Image-to-3D: target faces. low 10k-500k, medium 30k-1M, high 30k-2M, xhigh 1.5M-2.5M, ultra 2M-3.5M",
+      ),
+    geometry_detail: z
+      .enum(["micro", "smooth"])
+      .optional()
+      .describe("Image-to-3D: only with geometry_quality high, xhigh or ultra"),
+    texture: z
+      .boolean()
+      .optional()
+      .describe("Image-to-3D: false = untextured white model (default true)"),
+    texture_resolution: z
+      .enum(["4k", "8k"])
+      .optional()
+      .describe("Default 4k; ignored with texture false"),
+    preserve_uv: z
+      .boolean()
+      .optional()
+      .describe("Texture mode: keep the UV coordinates of mesh_url"),
+    file_format: z
+      .enum(["glb", "obj", "usd", "usdz", "fbx", "3mf", "stl"])
+      .optional()
+      .describe(
+        "File inside the result ZIP (default glb; stl needs texture false)",
+      ),
+    callBackUrl,
+  })
+  .superRefine((d, ctx) => {
+    const fail = (message: string, path: string) =>
+      ctx.addIssue({ code: "custom", message, path: [path] });
+    if (d.mesh_url) {
+      rejectKeys(
+        d,
+        ["geometry_quality", "face_count", "geometry_detail", "texture"],
+        "Texture mode (mesh_url)",
+        fail,
+      );
+      if (d.file_format === "stl")
+        fail("stl cannot hold textures", "file_format");
+      return;
+    }
+    if (d.preserve_uv !== undefined)
+      fail("preserve_uv needs mesh_url", "preserve_uv");
+    if (d.file_format === "stl" && d.texture !== false)
+      fail("stl needs texture false", "file_format");
+    const quality = d.geometry_quality ?? "medium";
+    if (d.geometry_detail && (quality === "low" || quality === "medium"))
+      fail(
+        "geometry_detail needs geometry_quality high, xhigh or ultra",
+        "geometry_detail",
+      );
+    const [min, max] = SEED3D_FACE_RANGES[quality];
+    if (
+      d.face_count !== undefined &&
+      (d.face_count < min || d.face_count > max)
+    )
+      fail(`face_count for ${quality} is ${min}-${max}`, "face_count");
+  });
+export type Seed3dModelRequest = z.infer<typeof Seed3dModelSchema>;
+
+// ---------------------------------------------------------------------------
+// Kie.ai's own utilities: image/video upscale, NSFW moderation
+// ---------------------------------------------------------------------------
+
+export const KieUpscaleImageSchema = z.object({
+  image_url: httpUrl.describe(
+    "Image to upscale (JPG, PNG, WEBP, first GIF frame; max 20MB)",
+  ),
+  upscale_factor: z
+    .enum(["1", "2", "4", "8"])
+    .default("2")
+    .optional()
+    .describe(
+      "Factor per side (default 2; 1 = enhance only). Output max 67 megapixels",
+    ),
+  callBackUrl,
+});
+export type KieUpscaleImageRequest = z.infer<typeof KieUpscaleImageSchema>;
+
+export const KieUpscaleVideoSchema = z.object({
+  video_url: httpUrl.describe(
+    "Video to upscale (MP4, MOV, MKV; max 50MB and 60 seconds)",
+  ),
+  resolution: z
+    .enum(["1080P", "2K", "4K"])
+    .default("2K")
+    .optional()
+    .describe("Output box, ratio is kept (default 2K)"),
+  callBackUrl,
+});
+export type KieUpscaleVideoRequest = z.infer<typeof KieUpscaleVideoSchema>;
+
+export const NsfwModerationSchema = z
+  .object({
+    text: z
+      .string()
+      .min(1)
+      .max(12000)
+      .optional()
+      .describe("Text to check, any language"),
+    image_url: httpUrl
+      .optional()
+      .describe("One image to check (JPG, PNG, WEBP, first GIF frame; 20MB)"),
+    scene: z
+      .enum(["adult", "social", "strict"])
+      .default("social")
+      .optional()
+      .describe(
+        "adult allows adult content, social (default) blocks nudity, strict also blocks suggestive content",
+      ),
+    callBackUrl,
+  })
+  .refine((d) => d.text || d.image_url, {
+    message: "Provide text, image_url or both",
+    path: ["text"],
+  });
+export type NsfwModerationRequest = z.infer<typeof NsfwModerationSchema>;

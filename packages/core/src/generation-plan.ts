@@ -1,7 +1,10 @@
 import { createHash, randomUUID } from "crypto";
 import type { z } from "zod";
 import {
+  resolveKling45Mode,
   resolveLtxMode,
+  resolveMagiMode,
+  resolveMuseVideoMode,
   resolveNanoBanana3Mode,
   resolveSeedAudioMode,
   resolveSeedream55Mode,
@@ -218,6 +221,7 @@ export function resolveGenerationMode(
     case "omnihuman_2_video":
       return "avatar";
     case "happywan_video":
+    case "seedance_2_6_video":
       return args.first_frame_url || args.last_frame_url
         ? "frames-to-video"
         : hasValues(args.reference_image_urls) ||
@@ -236,11 +240,25 @@ export function resolveGenerationMode(
       return hasValues(args.dialogue) ? "dialogue" : "text-to-speech";
     case "nemotron_transcribe":
       return args.target_language ? "translate" : "transcribe";
+    case "muse_video":
+      return resolveMuseVideoMode(args);
+    case "kling_4_5_video":
+      return resolveKling45Mode(args);
+    case "magi_video":
+      return resolveMagiMode(args);
+    case "ideogram_image":
+      return args.image_url ? "edit" : "text-to-image";
+    case "seed3d_model":
+      return args.mesh_url ? "mesh-to-texture" : "image-to-3d";
+    case "nsfw_moderation":
+      return "moderation";
     case "vidu_video":
       return hasValues(args.reference_image_urls)
         ? "reference-to-video"
         : "image-to-video";
     case "topaz_upscale_video":
+    case "kie_upscale_image":
+    case "kie_upscale_video":
       return "upscale";
     case "gemini_tts":
       return "text-to-speech";
@@ -304,6 +322,12 @@ function resolveModel(tool: string, parsed: Record<string, unknown>): string {
     return parsed.turbo
       ? "elevenlabs/text-to-speech-v4-turbo"
       : "elevenlabs/text-to-speech-v4";
+  if (tool === "seedance_2_6_video")
+    return `bytedance/seedance-2-6${parsed.variant === "flash" ? "-flash" : ""}`;
+  if (tool === "kling_4_5_video") return `kling-4.5-preview/${mode}`;
+  if (tool === "magi_video") return `magi-2/${mode}`;
+  if (tool === "ideogram_image") return `ideogram/v4-6-dev-${mode}`;
+  if (tool === "seed3d_model") return `bytedance/seed3d-3-0-${mode}`;
   if (tool === "vidu_video") return `vidu-q4/${mode}`;
   if (tool === "flux3_klein_image") return `flux-3/klein-${mode}`;
   if (tool === "gemini_tts")

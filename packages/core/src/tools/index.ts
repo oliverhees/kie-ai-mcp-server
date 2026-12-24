@@ -21,8 +21,12 @@ import { grokImagineVideoTool } from "./grok_imagine_video.js";
 import { hailuoVideoTool } from "./hailuo_video.js";
 import { happyhorseVideoTool } from "./happyhorse_video.js";
 import { happywanVideoTool } from "./happywan_video.js";
+import { ideogramImageTool } from "./ideogram_image.js";
 import { ideogramReframeTool } from "./ideogram_reframe.js";
 import { infinitalkLipSyncTool } from "./infinitalk_lip_sync.js";
+import { kieUpscaleImageTool } from "./kie_upscale_image.js";
+import { kieUpscaleVideoTool } from "./kie_upscale_video.js";
+import { kling45VideoTool } from "./kling_4_5_video.js";
 import { kling4VideoTool } from "./kling_4_video.js";
 import { klingAvatarTool } from "./kling_avatar.js";
 import { klingImageTool } from "./kling_image.js";
@@ -32,11 +36,14 @@ import { listModelsTool } from "./list_models.js";
 import { listTasksTool } from "./list_tasks.js";
 import { longcatAvatarTool } from "./longcat_avatar.js";
 import { ltxVideoTool } from "./ltx_video.js";
+import { magiVideoTool } from "./magi_video.js";
 import { midjourneyGenerateTool } from "./midjourney_generate.js";
 import { minimaxH3ImageTool } from "./minimax_h3_image.js";
+import { museVideoTool } from "./muse_video.js";
 import { nanoBanana3ImageTool } from "./nano_banana_3_image.js";
 import { nanoBananaImageTool } from "./nano_banana_image.js";
 import { nemotronTranscribeTool } from "./nemotron_transcribe.js";
+import { nsfwModerationTool } from "./nsfw_moderation.js";
 import { omnihuman2VideoTool } from "./omnihuman_2_video.js";
 import { omniHumanVideoTool } from "./omnihuman_video.js";
 import { pixverseVideoTool } from "./pixverse_video.js";
@@ -45,6 +52,8 @@ import { qwenImageTool } from "./qwen_image.js";
 import { recraftRemoveBackgroundTool } from "./recraft_remove_background.js";
 import { runwayAlephVideoTool } from "./runway_aleph_video.js";
 import { seedAudioTool } from "./seed_audio.js";
+import { seed3dModelTool } from "./seed3d_model.js";
+import { seedance26VideoTool } from "./seedance_2_6_video.js";
 import { seedanceFlashVideoTool } from "./seedance_flash_video.js";
 import { seedream55ImageTool } from "./seedream_5_5_image.js";
 import { submitMediaGenerationTool } from "./submit_media_generation.js";
@@ -106,6 +115,15 @@ export const TOOL_REGISTRY: ToolDef[] = [
   seedAudioTool,
   elevenlabsTtsV4Tool,
   nemotronTranscribeTool,
+  museVideoTool,
+  seedance26VideoTool,
+  kling45VideoTool,
+  magiVideoTool,
+  ideogramImageTool,
+  seed3dModelTool,
+  kieUpscaleImageTool,
+  kieUpscaleVideoTool,
+  nsfwModerationTool,
   grokImagineTool,
   hailuoVideoTool,
   happyhorseVideoTool,

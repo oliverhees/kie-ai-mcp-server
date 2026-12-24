@@ -5,7 +5,7 @@
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-SDK_v2-blue)](https://modelcontextprotocol.io)
 [![Transport](https://img.shields.io/badge/transport-stdio%20%7C%20streamable--http-green)](#-quick-start)
 [![Deploy](https://img.shields.io/badge/deploy-Coolify%20%7C%20Docker-8b5cf6)](#-self-host-on-coolify-recommended)
-[![AI Tools](https://img.shields.io/badge/AI_tools-52-orange)](#-what-you-get)
+[![AI Tools](https://img.shields.io/badge/AI_tools-61-orange)](#-what-you-get)
 
 [🇬🇧 English](README.md) · [🇩🇪 Deutsch](README.de.md) · [🇪🇸 Español (upstream)](README.es.md)
 
@@ -13,7 +13,7 @@
 
 **One MCP server for state-of-the-art AI generation — video, images, music, audio — running on _your own_ server.**
 
-This is a self-hostable build of the Kie.ai MCP server: **52 AI tools** (everything from upstream 5.6.2 plus 23 new model tools), with a ready-made **Coolify deploy over Streamable HTTP** so you can run it on your own infrastructure, reach it from anywhere, and keep your data and your API key on your own box.
+This is a self-hostable build of the Kie.ai MCP server: **61 AI tools** (everything from upstream 5.6.2 plus 32 new model tools), with a ready-made **Coolify deploy over Streamable HTTP** so you can run it on your own infrastructure, reach it from anywhere, and keep your data and your API key on your own box.
 
 > 🆕 **November 2026 update:** the fork now builds on upstream [felores/kie-ai-mcp-server](https://github.com/felores/kie-ai-mcp-server) **5.6.2** (monorepo with MCP server, CLI and agent skill) and adds **Kling 3.0 Omni, Kling 4.0, PixVerse V6, Vidu Q4, Topaz video upscale, Gemini TTS, ElevenLabs Dialogue v3, FLUX 3 Klein, Nano Banana Pro and 2.1**. Your 3.x Coolify setup keeps working: old variable names (`MCP_AUTH_TOKEN`, `PORT`, `HOST`), the old volume and the old `gpt_image_2` tool name are all still accepted. Details in the [CHANGELOG](CHANGELOG.md).
 
@@ -169,7 +169,7 @@ Priority: `ENABLED_TOOLS` > `TOOL_CATEGORIES` > `DISABLED_TOOLS` > all. Utility 
 
 ## 🎨 What You Get
 
-**52 AI tools** across image, video, and audio — Veo 3, Nano Banana 2 / Pro / 2.1, Suno, ElevenLabs, ByteDance Seedance 2.5 / Seedream, Qwen, GPT Image 2.5 (`gpt_image`, alias `gpt_image_2`), Flux 2, Flux Kontext, Wan 3.0 + Wan Image, Gemini Omni, OmniHuman, HappyHorse, Hailuo, Kling 3.0, Midjourney, Runway Aleph, Topaz, Recraft, Ideogram, and more. Each tool features smart mode detection (generate / edit / upscale in one). Plus planning with price preview (`prepare_media_generation` / `submit_media_generation`) and `wait_for_task`.
+**61 AI tools** across image, video, and audio — Veo 3, Nano Banana 2 / Pro / 2.1, Suno, ElevenLabs, ByteDance Seedance 2.5 / Seedream, Qwen, GPT Image 2.5 (`gpt_image`, alias `gpt_image_2`), Flux 2, Flux Kontext, Wan 3.0 + Wan Image, Gemini Omni, OmniHuman, HappyHorse, Hailuo, Kling 3.0, Midjourney, Runway Aleph, Topaz, Recraft, Ideogram, and more. Each tool features smart mode detection (generate / edit / upscale in one). Plus planning with price preview (`prepare_media_generation` / `submit_media_generation`) and `wait_for_task`.
 
 **New in this fork:**
 
@@ -199,6 +199,14 @@ Priority: `ENABLED_TOOLS` > `TOOL_CATEGORIES` > `DISABLED_TOOLS` > all. Utility 
 | `seed_audio` | Seed Audio 1.5 | Speech with sound, video soundtrack, video dubbing (30 languages), stem split |
 | `elevenlabs_tts_v4` | ElevenLabs v4 / v4 Turbo | Speech and dialogue with free audio effects |
 | `nemotron_transcribe` | NVIDIA Nemotron 3.5 | Speech-to-text with timestamps and translation |
+| `muse_video` | Muse Video 2.0 | 720p video with sound, 4–30 s; text, up to 20 images / 5 videos / 5 audios as `@Image1`…, or continue a previous shot |
+| `seedance_2_6_video` | Seedance 2.6 + 2.6 Flash | Text, frames or references, edit/extend, 4–30 s, up to 4K (`variant: "flash"`: up to 1080p) |
+| `kling_4_5_video` | Kling 4.5 Preview | 3–45 s with sound, start/end frame, 480p draft → 1080p final. Set `duration` to control cost |
+| `magi_video` | MAGI-2 | 1080p with dialogue and effects, from text, frames or references, 4–30 s |
+| `ideogram_image` | Ideogram 4.6 Dev | Text-to-image with strong lettering, editing with references, up to 4096×4096 |
+| `seed3d_model` | Seed3D 3.0 | Photos to 3D model (glb, obj, fbx, stl …) or textures for an existing GLB |
+| `kie_upscale_image` / `kie_upscale_video` | Kie Upscaler | Images 1x–8x, videos to 1080P / 2K / 4K |
+| `nsfw_moderation` | Kie NSFW Moderation | Pass/block verdict for text and images |
 
 **→ [Full tool reference](docs/TOOLS.md)** · [Database & tasks](docs/DATABASE.md) · [Admin config](docs/ADMIN.md)
 
